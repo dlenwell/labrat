@@ -9,7 +9,7 @@ Alembic alone manages schema changes: this module does not create tables.
 
 Used by: api.common, api_tokens, app, audit, collector.__main__,
 collector.access_collection, collector.client_links, discovery.models,
-discovery_settings, instance, integrations, metadata, models,
+discovery_settings, displays, instance, integrations, metadata, models,
 pages.settings_backup, pages.status, placement, startup.
 """
 

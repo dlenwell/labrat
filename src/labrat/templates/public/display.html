@@ -1,0 +1,33 @@
+{# Copyright 2026 LabRat contributors. SPDX-License-Identifier: Apache-2.0 #}
+{#
+  The wall display pairing page (pages/displays.py): a code an
+  administrator types into Settings → Wall displays. display.js asks
+  /display/status every few seconds and opens Observations once paired,
+  or reloads for a new code when this one expires. Large type: it is read
+  from across a room.
+#}
+{% extends "base.html" %}
+{% block title %}LabRat · Pair this display{% endblock %}
+{% block body_class %}display-pairing-body{% endblock %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/display.css') }}">
+<script src="{{ url_for('static', filename='js/display.js') }}" defer></script>
+{# Too many codes waiting: try again later without a keyboard. #}
+{% if error %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
+{% endblock %}
+{% block content %}
+<section class="display-pairing panel-screws" aria-labelledby="display-title"{% if code %} data-refresh="{{ refresh }}" data-status="{{ url_for('displays.status') }}"{% endif %}>
+  <p class="eyebrow">Wall display</p>
+  <h1 id="display-title">Pair this display</h1>
+  {% if signed_in %}
+    <p class="display-pairing-step">This browser is signed in to LabRat. To use it as a wall display, sign out first, then open this page again. Pairing replaces this browser's sign-in.</p>
+  {% elif error %}
+    <p class="form-error" role="alert">{{ error }}</p>
+  {% else %}
+    <p class="display-pairing-step">On another computer, sign in to LabRat as an administrator, open <strong>Settings → Wall displays</strong>, and enter this code:</p>
+    <p class="display-pairing-code readout" aria-label="Pairing code {{ code }}">{{ code }}</p>
+    <p class="display-pairing-note" id="display-pairing-status" role="status">Waiting to be paired. A new code appears every {{ minutes }} minutes until then.</p>
+    <p class="display-pairing-note">Once paired, this screen shows Observations and stays signed in on its own. It can only view; it cannot change anything.</p>
+  {% endif %}
+</section>
+{% endblock %}

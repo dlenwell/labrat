@@ -1216,7 +1216,8 @@
 }
 
 .token-card[data-token-status="revoked"] .integration-row-name,
-.token-card[data-token-status="expired"] .integration-row-name {
+.token-card[data-token-status="expired"] .integration-row-name,
+.token-card[data-display-status="revoked"] .integration-row-name {
     color: var(--color-text-muted);
     text-decoration: line-through;
 }

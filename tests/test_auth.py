@@ -241,7 +241,8 @@ class AuthenticationTests(unittest.TestCase):
         """A copied session cookie stops working once its owner signs out."""
         self.create_admin()
         copy = self.app.test_client()
-        copy.set_cookie("session", self.client.get_cookie("session").value)
+        name = self.app.config["SESSION_COOKIE_NAME"]
+        copy.set_cookie(name, self.client.get_cookie(name).value)
         self.assertEqual(copy.get("/api/v1/me").status_code, 200)
         self.client.post("/signout", data={"_csrf_token": self.csrf()})
         self.assertEqual(copy.get("/api/v1/me").status_code, 401)

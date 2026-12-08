@@ -66,7 +66,7 @@ class SettingsTests(unittest.TestCase):
     def test_settings_page_and_account_menu(self):
         """Settings lists every theme; the header menu links to it."""
         page = self.client.get("/settings").get_data(as_text=True)
-        self.assertIn('<html lang="en" data-theme="disco" data-accent="blue">', page)
+        self.assertIn('<html lang="en" data-theme="disco" data-accent="blue" data-session="user">', page)
         for label in ("Disco", "Dark", "Light", "Match my system"):
             self.assertIn(label, page)
         self.assertIn('value="disco"\n                 checked', page)

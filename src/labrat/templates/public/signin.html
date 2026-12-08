@@ -9,6 +9,9 @@
   <h1 id="signin-title">Sign in to LabRat.</h1>
   <p class="intro">Use your local administrator account.</p>
 
+  {% if next_path and not error %}
+    <p class="intro" role="status">Your session ended. Sign in to go back to the page you were on.</p>
+  {% endif %}
   {% if request.args.get('imported') and not error %}
     <p class="intro" role="status"><strong>Import complete.</strong> Sign in with an account from the install you exported.</p>
   {% endif %}
@@ -18,6 +21,8 @@
 
   <form method="post" action="{{ url_for('public.signin') }}" class="form-fields">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    {# The page to return to (public.signin checks it is on this site). #}
+    {% if next_path %}<input type="hidden" name="next" value="{{ next_path }}">{% endif %}
 
     <div class="form-field">
       <label for="username">Username</label>

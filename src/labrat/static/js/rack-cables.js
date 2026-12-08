@@ -691,8 +691,10 @@ class RackCables {
 
     /**
      * Draw each patch panel socket's cable to the local port it leaves from
-     * (see renderPatchBox). On a rack top a cable leaves like rack-top
-     * equipment's (over the plank, out to the channel right of the rack);
+     * (see renderPatchBox). On a rack top a cable to a card on the same
+     * rack top runs straight along the tray under the plank; any other
+     * leaves like rack-top equipment's (over the plank, out to the channel
+     * right of the rack);
      * in the side box it drops straight out under the panel. Then it is
      * routed like an "Around the room" cable: clear of cards, frames, and
      * panels, into a rack device on its lane, or to a card's own lamp. Ambiguous
@@ -731,17 +733,28 @@ class RackCables {
             let d = fixed.get(record);
             if (!d) {
                 const lamp = center(record.lamp);
-                // On a rack top: over the plank and out to the rack's channel,
-                // like rack-top equipment. In the side box: straight down the
-                // socket's column, out under the panel.
-                const below = face.bottom + 6 + (cableIndex() % 3) * 2;
-                const start = panelRack ? endOptions(record.socket, record.lamp)
-                    : [{ x: lamp.x, y: lamp.bottom + 2, exitX: lamp.x, exitY: below }];
                 const pin = pinFor(local.id, localPort);
                 const card = pin ? null : cardFor(local.id);
                 if (pin ? !visibleInRack(pin) : !card || !visibleInRack(card)) continue;
-                const end = pin ? rackEntry(pin) : endOptions(card, lampFor(card, local.id, localPort));
-                d = end && routeBetween(start, end, { preferRight: Boolean(panelRack) });
+                const cardLamp = card && lampFor(card, local.id, localPort);
+                if (plank && cardLamp && cardLamp.closest(".rack-top-display") === plank.closest(".rack-top-display")) {
+                    // A card on the panel's own rack top: down over the
+                    // plank, straight along the tray under it, and up into
+                    // its lamp, like two rack-top cards' cable. Routing both
+                    // ends out to the rack's channel sent it to the far
+                    // right of the rack and back.
+                    const q = center(cardLamp);
+                    d = `M ${lamp.x} ${lamp.bottom + 2} V ${trayY(plank)} H ${q.x} V ${q.bottom + 2}`;
+                } else {
+                    // On a rack top: over the plank and out to the rack's
+                    // channel, like rack-top equipment. In the side box:
+                    // straight down the socket's column, out under the panel.
+                    const below = face.bottom + 6 + (cableIndex() % 3) * 2;
+                    const start = panelRack ? endOptions(record.socket, record.lamp)
+                        : [{ x: lamp.x, y: lamp.bottom + 2, exitX: lamp.x, exitY: below }];
+                    const end = pin ? rackEntry(pin) : endOptions(card, cardLamp);
+                    d = end && routeBetween(start, end, { preferRight: Boolean(panelRack) });
+                }
             }
             if (!d) continue;
             const port = local.ports?.find((item) => item.name === localPort);

@@ -242,6 +242,26 @@ for (const path of rackLayer.children.filter((p) => p.dataset.patch)) {
     assert.ok(points[2].x > 920, 'then runs out to the channel right of the rack');
 }
 
+// A cable to a card on the panel's own rack top runs straight along the
+// tray under the plank into the card's lamp. It used to send both ends out
+// to the channel right of the rack, a detour to the far side and back.
+const neighbor = el('rack-top-item', { parent: items, rect: [600, 60, 150, 40] });
+neighbor.dataset.node = 'neighbor';
+el('rack-port-light', { parent: neighbor, rect: [640, 90, 10, 8] }).dataset.pin = 'neighbor::p1';
+run(`
+app.nodes.push(node('neighbor', 1));
+app.links.push({ from: 'core', from_port: 'n', to: 'neighbor', to_port: 'p1', evidence: 'lldp', confidence: 'confirmed' });
+app.renderPatchBox(false); app.drawSurfaceUplinks();
+`);
+const topLayer = column.children.find((child) => child.classes.has('rack-surface-uplink-layer'));
+const neighborPath = topLayer.children.find((p) => p.dataset.patch?.includes('neighbor::p1'));
+assert.ok(neighborPath, 'A cable to a card on the same rack top is drawn');
+const across = corners(neighborPath.dataset.route);
+assert.equal(across.length, 4, 'Down over the plank, along under it, and up into the lamp');
+assert.ok(across[1].y > 116 && across[1].y < 140, 'It runs along the tray under the plank');
+assert.ok(Math.max(...across.map((point) => point.x)) <= 645, 'and never out past the card to the channel');
+assert.deepEqual(across.at(-1), { x: 645, y: 100 }, 'It ends under the card\'s own lamp');
+
 // Cables to devices on the panel's own rack leave the rack's left side:
 // lanes in depth order (shallowest nearest the face), no lane crossings,
 // and two cables to one device meeting it in one tight bundle.

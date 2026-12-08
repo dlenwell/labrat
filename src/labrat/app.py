@@ -27,7 +27,8 @@ from labrat.api.network import network_bp
 from labrat.api.machine import machine_bp
 from labrat import app_build
 from labrat.auth.providers import ProviderRegistry
-from labrat.auth.session import csrf_token, current_user
+from labrat.auth.session import csrf_token, current_display, current_user, note_activity, session_cookie_name
+from labrat.displays import DISPLAY_LIFETIME
 from labrat.auth.setup_code import ensure_setup_code, remove_setup_code, setup_code_path
 from labrat.auth.throttle import SignInThrottle
 from labrat.pages.navigation import location_menu
@@ -38,6 +39,7 @@ from labrat.pages.private import private_bp
 from labrat.pages.public import public_bp
 from labrat.pages.status import header_sources, source_health
 from labrat.pages.docs import docs_bp
+from labrat.pages.displays import displays_bp
 from labrat.models import User
 from labrat.startup import StartupGate
 
@@ -126,7 +128,15 @@ def create_app(database_override: Path | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=secure_cookies,
-        PERMANENT_SESSION_LIFETIME=3600 * 12,
+        # One cookie name per instance (from its secret), so a second LabRat
+        # on the same host, such as a demo on another port, never replaces
+        # this one's sign-in: browsers keep cookies per host, not per port.
+        SESSION_COOKIE_NAME=session_cookie_name(secret),
+        # Flask refuses a session cookie older than this, and gives a
+        # paired wall display's permanent cookie this lifetime, renewed on
+        # each request. auth.session enforces user sessions' shorter idle
+        # and overall limits itself.
+        PERMANENT_SESSION_LIFETIME=DISPLAY_LIFETIME,
         # Requests larger than this get HTTP 413 before any route reads them.
         # The backup upload raises its own limit for the request it handles.
         MAX_CONTENT_LENGTH=MAX_REQUEST_BYTES,
@@ -147,7 +157,8 @@ def create_app(database_override: Path | None = None) -> Flask:
 
         Signed-in pages show one status light per discovery source in the
         header, so ``source_status`` is read from the local database for
-        authenticated viewers only. Anonymous pages get an empty list.
+        authenticated viewers and paired wall displays (``display``) only.
+        Anonymous pages get an empty list.
 
         Returns:
             dict[str, Any]: Template variables for navigation (including the
@@ -157,14 +168,17 @@ def create_app(database_override: Path | None = None) -> Flask:
                 browser's theme (``data-theme`` on every page).
         """
         viewer = current_user()
+        display = current_display() if viewer is None else None
         source_status: list[dict[str, Any]] = []
         locations_menu: list[dict[str, Any]] = []
-        if viewer is not None:
+        if viewer is not None or display is not None:
             with app.extensions["labrat_session_factory"]() as db:
                 source_status = source_health(db)
-                locations_menu = location_menu(db)
+                if viewer is not None:
+                    locations_menu = location_menu(db)
         return {
             "viewer": viewer,
+            "display": display,
             "csrf_token": csrf_token(),
             "source_status": source_status,
             "source_strip": header_sources(source_status),
@@ -174,6 +188,19 @@ def create_app(database_override: Path | None = None) -> Flask:
             "theme": current_theme(),
             "accent": current_accent(),
         }
+
+    @app.after_request
+    def session_activity(response: Response) -> Response:
+        """Count page loads and writes as activity for the idle limit.
+
+        Args:
+            response: Outgoing Flask response.
+
+        Returns:
+            Response: The same response.
+        """
+        note_activity()
+        return response
 
     @app.after_request
     def security_headers(response: Response) -> Response:
@@ -199,6 +226,7 @@ def create_app(database_override: Path | None = None) -> Flask:
 
     app.register_blueprint(public_bp)
     app.register_blueprint(docs_bp)
+    app.register_blueprint(displays_bp)
     app.register_blueprint(private_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(topology_bp)

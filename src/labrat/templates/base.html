@@ -7,7 +7,12 @@
   data-theme and data-accent: this browser's theme and accent, from its
   cookies (labrat/themes.py). Disco ignores the accent.
 #}
-<html lang="en" data-theme="{{ theme }}" data-accent="{{ accent }}">
+{#
+  data-session: set on signed-in pages and on a paired wall display;
+  main.js then checks once a minute that the session is still live and
+  goes to sign-in (or back to pairing) when it is not.
+#}
+<html lang="en" data-theme="{{ theme }}" data-accent="{{ accent }}"{% if viewer %} data-session="user"{% elif display %} data-session="display"{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -110,6 +115,10 @@
           <button class="site-menu-toggle" id="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation-links" aria-label="Menu">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
+        {% elif display %}
+          {# A paired wall display (labrat/displays.py): no page links or
+             account, since it may open only Observations. #}
+          <span class="header-note">Wall display · {{ display.name }}</span>
         {% elif site_build %}
           {# The static website (scripts/build_site.py) renders the docs with
              this header: there is no app to sign in to there. #}
@@ -123,7 +132,7 @@
       </nav>
     </header>
 
-    {% if viewer and source_strip %}
+    {% if (viewer or display) and source_strip %}
       {#
         One light per endpoint, WAN first, on one line; read from the local
         cache only. Names are short; full names, states, and ages are in

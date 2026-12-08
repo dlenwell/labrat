@@ -15,7 +15,7 @@ bodies into an audit event. Use deliberately selected, non-secret details.
 Used by: api.clients, api.locations, api.machine, api.observation_actions,
 api.rack_devices, api_tokens, collector.client_links, collector.links,
 collector.nut_wired, collector.runner, collector.sources, collector.store,
-discovery_settings, integrations, pages.activity, pages.private,
+discovery_settings, displays, integrations, pages.activity, pages.private,
 pages.public, pages.settings_backup, startup.
 """
 

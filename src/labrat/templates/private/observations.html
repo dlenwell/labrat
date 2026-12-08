@@ -18,7 +18,7 @@
 {# One view frame with the room views' compact heading (owner): the title,
    then Scope and icon tools; the metrics and sunk panels below (owner: no
    live bar, the source heartbeat panel covers the cache's health). #}
-<div id="observations-app" class="noc view-frame room-frame" data-csrf="{{ csrf_token }}" data-admin="{{ 'true' if viewer.is_admin else 'false' }}">
+<div id="observations-app" class="noc view-frame room-frame" data-csrf="{{ csrf_token }}" data-admin="{{ 'true' if viewer and viewer.is_admin else 'false' }}">
   <header class="noc-header view-heading room-heading">
     <div class="view-heading-readouts">
       <div class="room-heading-path"><h1 id="noc-title">Observations</h1></div>
