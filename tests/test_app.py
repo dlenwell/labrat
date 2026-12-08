@@ -71,10 +71,10 @@ class AppSmokeTests(unittest.TestCase):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 302)
-                self.assertTrue(response.headers["Location"].endswith("/signin"))
+                self.assertEqual(response.headers["Location"], f"/signin?next={path}")
         response = self.client.get("/api/v1/me")
         self.assertEqual(response.status_code, 401)
-        self.assertEqual(response.json, {"error": "authentication_required"})
+        self.assertEqual(response.json, {"error": "authentication_required", "signin": "/signin"})
 
 
 if __name__ == "__main__":

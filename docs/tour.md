@@ -8,6 +8,9 @@ more screenshots, is at `/docs/tour`.
   account menu (Profile,
   Settings, Sign out). The **Sources** strip below it shows internet status
   and each collector source. Docs and the API reference are in the footer.
+  A sign-in lasts until 12 hours without opening a page or saving, or 7
+  days; then LabRat asks you to sign in again and returns you to the page
+  you were on.
 - **Home** (`/home`) summarizes the cache: counts, observed equipment by
   type, both internet connections and the VPN side by side, Lab health
   (live cluster and network charts, with what needs attention), and sources.
@@ -20,6 +23,11 @@ more screenshots, is at `/docs/tour`.
   and no handshake for five minutes), and **CARP state changed**.
   Administrators can ignore a watchlist condition and restore it from
   **Ignored items**. **Wallboard** fills the screen; Escape exits.
+  For a screen that stays on, pair it as a **wall display**: open
+  `/display` on it (as its home page), then enter the code it shows under
+  **Settings → Wall displays**. It shows Observations through restarts
+  with nobody signed in, can only view, and returns to a new code if you
+  revoke it.
 
   ![Observations in the demo lab](../src/labrat/static/img/docs/observations.webp)
 
@@ -75,8 +83,8 @@ more screenshots, is at `/docs/tour`.
 - **Settings** (`/settings`): **Appearance** picks this browser's theme
   (Disco, the default control-room look; Dark; Light; or Match my system)
   and accent; administrators also get Integrations, Discovery, API tokens
-  (scoped tokens for programs, such as a standalone MikroTik listener), and
-  Export and import.
+  (scoped tokens for programs, such as a standalone MikroTik listener), Wall
+  displays (screens that show Observations), and Export and import.
 - **Docs** (`/docs`) has these guides, illustrated, plus an API reference
   generated from the running route map.
 

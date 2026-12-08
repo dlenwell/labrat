@@ -10,6 +10,7 @@
 <section class="docs-prose" aria-labelledby="tour-nav-title">
   <h2 id="tour-nav-title">Getting around</h2>
   <p>The header links to Home, Observations, Discovery, Cluster, Networks, and a <strong>Locations</strong> menu that lists each location with its areas beneath it. Your name opens Profile, Settings, and Sign out. Below the header, the <strong>Sources</strong> strip shows internet status and a lamp for each collector source. These docs and the API reference are linked in the footer.</p>
+  <p>You stay signed in while you use LabRat. After 12 hours without opening a page or saving anything, or 7 days after you signed in, LabRat asks you to sign in again and then returns you to the page you were on. A page left open notices within a minute and switches to the sign-in page rather than showing old readings.</p>
   <p>Workspace pages share one layout: a framed view with a compact heading, a breadcrumb, icon tools (hover one for its name), and pill tabs on the right that switch between views of the same place. On a phone, the tools fold into a ☰ menu.</p>
 
   <h2 id="tour-home-title">Home</h2>
@@ -21,6 +22,7 @@
   <h2 id="tour-observations-title">Observations</h2>
   <p>A live operations screen for the whole lab or one area (choose it under <strong>Scope</strong>; the URL bookmarks it). Panels show internet history, VPN tunnels, server status, UPS power, a watchlist, collector health, port state, and an activity log that starts when you open the page. It rereads the local cache every 15 seconds and never contacts a controller. Stale or unknown readings stay distinct from a confirmed outage, and an idle tunnel is not a failed one.</p>
   <p>With an OPNsense firewall connected, the watchlist also raises <strong>Gateway down</strong> for a monitored gateway, <strong>VPN peer stale</strong> for a WireGuard peer with keepalive and no handshake for five minutes, and <strong>CARP state changed</strong> when a virtual address leaves its usual state. Each needs a good reading on the poll before, so a first poll or a gap in collection never raises one. With <a href="{{ url_for('docs.discovery') }}#discovery-node-exporter-title">node_exporter</a> set up, a temperature past its hardware's maximum raises <strong>Running hot</strong>, and past its critical limit <strong>Overheating</strong>, one condition per sensor. Select a watchlist condition to see its evidence. Administrators can ignore a condition and bring it back from <strong>Ignored items</strong>; ignoring changes nothing in collection. <strong>Wallboard</strong> fills the screen for a dedicated monitor; Escape exits.</p>
+  <p id="tour-wall-display-title">For a screen that stays on, pair it as a <strong>wall display</strong> instead of signing in on it. Open <code>/display</code> in the screen's browser and make it the home page; it shows a code. On your own computer, enter that code and a name under <strong>Settings → Wall displays</strong>. The screen opens Observations in wallboard view and stays there, through restarts, with no keyboard: it can only view Observations, signing out elsewhere does not affect it, and revoking it in Settings returns it to a new code.</p>
 </section>
 {{ shot('observations', 'Observations: summary counts, uplink telemetry with a 24-hour traffic chart, and tunnel health for a WireGuard tunnel.') }}
 
@@ -85,6 +87,6 @@
 
 <section class="docs-prose" aria-labelledby="tour-settings-title">
   <h2 id="tour-settings-title">Settings</h2>
-  <p><strong>Appearance</strong> picks a theme for this browser: Disco (the default control-room look), Dark, Light, or Match my system, with an accent color for the calmer themes. Administrators also see <strong>Integrations</strong>, <strong>Discovery</strong>, <strong>API tokens</strong> (scoped tokens for programs, such as the <a href="{{ url_for('docs.discovery') }}#discovery-mndp-listener-title">standalone MikroTik listener</a>), and <strong>Export and import</strong>, covered step by step in <a href="{{ url_for('docs.setup') }}#setup-integrations-title">Setup</a>.</p>
+  <p><strong>Appearance</strong> picks a theme for this browser: Disco (the default control-room look), Dark, Light, or Match my system, with an accent color for the calmer themes. Administrators also see <strong>Integrations</strong>, <strong>Discovery</strong>, <strong>API tokens</strong> (scoped tokens for programs, such as the <a href="{{ url_for('docs.discovery') }}#discovery-mndp-listener-title">standalone MikroTik listener</a>), <strong>Wall displays</strong> (<a href="#tour-wall-display-title">screens that show Observations</a>), and <strong>Export and import</strong>, covered step by step in <a href="{{ url_for('docs.setup') }}#setup-integrations-title">Setup</a>.</p>
 </section>
 {% endblock %}

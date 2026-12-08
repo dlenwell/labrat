@@ -18,7 +18,7 @@ from sqlalchemy.exc import IntegrityError
 
 from labrat.api.common import as_iso, PlacementError, positive_int, write_payload
 from labrat.audit import record_audit_event
-from labrat.auth.session import api_login_required, current_user, session_factory
+from labrat.auth.session import api_login_required, api_viewer_required, current_user, session_factory
 from labrat.coerce import json_object
 from labrat.collector.links import reconcile_proxmox_lldp_links
 from labrat.discovery.models import (
@@ -172,7 +172,7 @@ def _ignore_record(rule: ObservationIgnore) -> dict[str, Any]:
 
 
 @observation_actions_bp.get("/observation-ignores")
-@api_login_required
+@api_viewer_required
 def observation_ignores() -> ResponseReturnValue:
     """List shared observation ignore rules, including currently clear conditions.
 

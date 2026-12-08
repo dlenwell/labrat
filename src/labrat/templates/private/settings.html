@@ -33,6 +33,9 @@
     <a href="{{ url_for('private.settings', panel='tokens') }}" {% if panel == 'tokens' %}aria-current="page"{% endif %}>
       <span>API tokens</span><small>Access for machines</small>
     </a>
+    <a href="{{ url_for('private.settings', panel='displays') }}" {% if panel == 'displays' %}aria-current="page"{% endif %}>
+      <span>Wall displays</span><small>Observations on a screen</small>
+    </a>
     <a href="{{ url_for('private.settings', panel='backup') }}" {% if panel == 'backup' %}aria-current="page"{% endif %}>
       <span>Export and import</span><small>Move this install</small>
     </a>
@@ -108,6 +111,8 @@
   {% include "private/_settings_integrations.html" %}
 {% elif panel == 'tokens' %}
   {% include "private/_settings_tokens.html" %}
+{% elif panel == 'displays' %}
+  {% include "private/_settings_displays.html" %}
 {% else %}
 <section class="settings-section" aria-labelledby="settings-backup-title">
   <div class="settings-section-heading">

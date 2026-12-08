@@ -1,0 +1,49 @@
+/*
+ * Copyright 2026 LabRat contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Wall display pairing page (/display): one card with a code large enough
+ * to read from across a room. All colors, type, and spacing come from
+ * tokens in main.css; the card reuses .form-card's panel look.
+ */
+
+.display-pairing {
+    max-width: 44rem;
+    margin: clamp(1rem, 6vh, 5rem) auto 0;
+    padding: clamp(2rem, 5vw, 4rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: linear-gradient(
+        150deg,
+        var(--color-panel-background),
+        var(--color-panel-background-deep)
+    );
+    box-shadow: var(--shadow-overlay);
+    text-align: center;
+}
+
+.display-pairing .eyebrow {
+    justify-content: center;
+}
+
+.display-pairing-step {
+    color: var(--color-text-secondary);
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+/* The code: two groups of four, mono, sized to the screen. */
+.display-pairing-code {
+    margin: var(--space-4) 0;
+    color: var(--color-accent);
+    font-size: clamp(2.5rem, 9vw, 6rem);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+}
+
+.display-pairing-note {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}

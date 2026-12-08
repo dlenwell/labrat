@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 
 from labrat.audit import record_audit_event
 from labrat.auth.providers import new_password_problem
-from labrat.auth.session import current_user, login_required, require_csrf, session_factory, sign_in
+from labrat.auth.session import current_user, login_required, require_csrf, session_factory, sign_in, viewer_required
 from labrat.auth.throttle import throttle_keys
 from labrat.discovery.models import DiscoveredDevice, DiscoveredLink, DiscoverySource
 from labrat.models import AuthIdentity, Device, DeviceClass, LocalCredential, Rack, Room, Site, User
@@ -31,6 +31,7 @@ from labrat.themes import (
 )
 
 from labrat.pages.settings_backup import backup_bp
+from labrat.pages.settings_displays import displays_context, displays_settings_bp
 from labrat.pages.settings_tokens import tokens_bp, tokens_context
 from labrat.pages.settings_integrations import integrations_bp, settings_context
 from labrat.integrations import IntegrationError
@@ -39,6 +40,7 @@ from labrat.pages.settings_discovery import discovery_bp, settings_context as di
 private_bp = Blueprint("private", __name__)
 private_bp.register_blueprint(backup_bp)
 private_bp.register_blueprint(tokens_bp)
+private_bp.register_blueprint(displays_settings_bp)
 private_bp.register_blueprint(integrations_bp)
 private_bp.register_blueprint(discovery_bp)
 
@@ -131,13 +133,15 @@ def home() -> ResponseReturnValue:
 
 
 @private_bp.get("/observations")
-@login_required
+@viewer_required
 def observations() -> ResponseReturnValue:
     """Render the live, read-only operations screen for the lab.
 
     Rooms provide an optional presentation filter. Live readings come from
     cached discovery APIs; opening this page never polls infrastructure or
-    changes inventory, placements, or collector settings.
+    changes inventory, placements, or collector settings. A paired wall
+    display may load it too (``labrat.displays``); every read the page
+    makes must then be ``api_viewer_required``.
 
     Returns:
         ResponseReturnValue: Authenticated observations console.
@@ -262,13 +266,15 @@ def settings() -> ResponseReturnValue:
         ResponseReturnValue: Authenticated settings HTML.
     """
     panel = request.args.get("panel", "appearance")
-    if panel not in {"appearance", "backup", "integrations", "discovery", "tokens"}:
+    if panel not in {"appearance", "backup", "integrations", "discovery", "tokens", "displays"}:
         abort(404)
-    if panel in {"backup", "integrations", "discovery", "tokens"} and not current_user().is_admin:
+    if panel in {"backup", "integrations", "discovery", "tokens", "displays"} and not current_user().is_admin:
         abort(403)
     context = {}
     if panel == "tokens":
         context = tokens_context()
+    if panel == "displays":
+        context = displays_context()
     if panel == "integrations":
         try:
             context = settings_context()
@@ -290,6 +296,7 @@ def settings() -> ResponseReturnValue:
         accents=accent_choices(),
         saved=request.args.get("saved") == "appearance",
         token_revoked=request.args.get("saved") == "revoked",
+        display_saved=request.args.get("saved") if request.args.get("saved") in ("display-paired", "display-revoked") else None,
     )
 
 

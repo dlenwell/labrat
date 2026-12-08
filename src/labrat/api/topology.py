@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from labrat.exporter_targets import attach as attach_sensors
 from labrat.api.common import as_iso, json_string_list, port_sort_key
 from labrat.api.placement_rules import placement_snapshot
-from labrat.auth.session import api_login_required, session_factory
+from labrat.auth.session import api_login_required, api_viewer_required, session_factory
 from labrat.collector.watchlist import conditions as watch_conditions
 from labrat.coerce import json_object, mac_address
 from labrat.discovery.models import (
@@ -244,7 +244,7 @@ def sources() -> ResponseReturnValue:
 
 
 @topology_bp.get("/wan")
-@api_login_required
+@api_viewer_required
 def wan_status() -> ResponseReturnValue:
     """Return each gateway's internet uplink state and one-day history.
 
@@ -554,7 +554,7 @@ class _TopologyGraph:
 
 
 @topology_bp.get("/topology")
-@api_login_required
+@api_viewer_required
 def topology() -> ResponseReturnValue:
     """Return recognized physical equipment and evidence-backed cable links.
 

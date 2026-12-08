@@ -30,6 +30,7 @@ from labrat.auth.session import (
     end_all_sessions,
     has_users,
     require_csrf,
+    safe_next,
     session_factory,
     sign_in,
 )
@@ -129,13 +130,19 @@ def setup() -> ResponseReturnValue:
 def signin() -> ResponseReturnValue:
     """Authenticate an existing local user and start a new signed session.
 
+    A ``next`` page address (from the query string, carried through the
+    form) is where a successful sign-in lands, when it is a path on this
+    site (:func:`labrat.auth.session.safe_next`); otherwise Home.
+
     Returns:
-        ResponseReturnValue: Sign-in form or redirect to the private home page.
+        ResponseReturnValue: Sign-in form or redirect to the page to return to.
     """
     if not has_users():
         return redirect(url_for("public.setup"))
+    next_path = safe_next(request.values.get("next"))
+    landing = next_path or url_for("private.home")
     if current_user() is not None:
-        return redirect(url_for("private.home"))
+        return redirect(landing)
 
     error = None
     username = ""
@@ -148,7 +155,8 @@ def signin() -> ResponseReturnValue:
         if throttle.blocked(keys):
             # Refused without checking the password, so guessing gains nothing.
             error = "Too many failed sign-ins. Wait a few minutes, then try again."
-            return render_template("public/signin.html", error=error, username=username), 429
+            return render_template("public/signin.html", error=error, username=username,
+                                   next_path=next_path), 429
         registry = current_app.extensions["labrat_auth_providers"]
         with session_factory().begin() as db:
             result = registry.get("local").authenticate(
@@ -164,10 +172,10 @@ def signin() -> ResponseReturnValue:
         if result is not None:
             throttle.clear(keys)
             sign_in(result.user_id)
-            return redirect(url_for("private.home"))
+            return redirect(landing)
         error = "Incorrect username or password."
 
-    return render_template("public/signin.html", error=error, username=username)
+    return render_template("public/signin.html", error=error, username=username, next_path=next_path)
 
 
 @public_bp.post("/signout")

@@ -31,6 +31,7 @@ const LABRAT_API = Object.freeze({
   rackArrangement: "/api/v1/rack-arrangement",
   neighborMatches: "/api/v1/neighbor-matches",
   observationIgnores: "/api/v1/observation-ignores",
+  session: "/api/v1/session",
   /** @param {string} kind - "sites" or "rooms". @param {number} id - Its ID. @returns {string} The address. */
   place: (kind, id) => `/api/v1/${kind}/${id}`,
   /** @param {number} id - Room ID. @returns {string} The room's address. */
@@ -100,7 +101,9 @@ function labratNoteServerClock(response, sentAt) {
  * @param {string} [options.failure] - Message when the server gives none.
  * @returns {Promise<object>} The parsed reply.
  * @throws {Error} On a network error, an unreadable reply, or an HTTP
- *     error status (then with the code as `status`; 401 means signed out).
+ *     error status (then with the code as `status`; 401 means signed out,
+ *     and the browser is already on its way to sign-in: see
+ *     `labratSignedOut`).
  */
 async function labratJson(path, { payload = null, csrfToken = "", signal, failure } = {}) {
   const options = { credentials: "same-origin", headers: { Accept: "application/json" }, signal };
@@ -119,12 +122,58 @@ async function labratJson(path, { payload = null, csrfToken = "", signal, failur
   } catch {
     throw new Error(`The server returned an unreadable response (${response.status}).`);
   }
+  if (response.status === 401) labratSignedOut(body);
   if (!response.ok) {
     const error = new Error(body.error || failure || `Request failed (${response.status})`);
     error.status = response.status;
     throw error;
   }
   return body;
+}
+
+/** Set once the browser is leaving for sign-in, so it leaves only once. */
+let labratLeaving = false;
+
+/**
+ * Send a signed-out browser to sign in, and back here afterwards.
+ *
+ * Every page's API calls go through `labratJson`, so this one place turns
+ * an ended session into the sign-in page instead of a page of stale
+ * readings. The server's 401 reply names where to go (`signin`: the
+ * sign-in page, or for a paired wall display its pairing page); this page's
+ * address, query and anchor included, goes along as `next`. Never remove
+ * this or handle a 401 another way in a page (planning/specs/
+ * settings-and-navigation.md, "Sessions and sign-in").
+ *
+ * @param {object} body - The 401 reply's parsed body.
+ */
+function labratSignedOut(body) {
+  if (labratLeaving) return;
+  const target = typeof body?.signin === "string" && body.signin.startsWith("/") && !body.signin.startsWith("//")
+    ? body.signin : "/signin";
+  const here = `${location.pathname}${location.search}${location.hash}`;
+  const url = new URL(target, location.origin);
+  if (url.pathname === "/signin") url.searchParams.set("next", here);
+  labratLeaving = true;
+  location.assign(`${url.pathname}${url.search}`);
+}
+
+/** How often a signed-in page checks that its session is still live. */
+const SESSION_CHECK_MS = 60000;
+
+/**
+ * Notice an ended session on every signed-in page, polling or not.
+ *
+ * Pages that poll notice through their own reads; this covers the rest
+ * (Settings, Profile, a quiet floor plan) and a tab coming back from the
+ * background. `/api/v1/session` is a background read, so it never extends
+ * the session. Runs only where `<html data-session>` is set.
+ */
+function watchSession() {
+  if (!document.documentElement?.dataset?.session) return;
+  const check = () => { labratJson(LABRAT_API.session).catch(() => {}); };
+  setInterval(() => { if (!document.hidden) check(); }, SESSION_CHECK_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 }
 
 /**
@@ -448,3 +497,4 @@ function bindSourceTicker() {
 bindNavigationMenus();
 bindSiteMenu();
 bindSourceTicker();
+watchSession();

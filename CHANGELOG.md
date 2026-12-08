@@ -3,6 +3,33 @@
 What each release adds, newest first. Entries start as a draft from
 `scripts/changelog.py` and are kept short.
 
+## 0.5.6 (2026-12-08)
+
+### Added
+
+- **Wall displays**: a screen can show Observations for weeks with no one
+  signed in. Open `/display` on it, then enter the code it shows and a name
+  in Settings → Wall displays. A paired display may load only Observations
+  and the reads that page makes, renews itself on every refresh, and goes
+  back to the pairing page when revoked. Pairing and revoking are audited.
+
+### Changed
+
+- Sign-in sessions end after 12 hours idle, and after 7 days at most,
+  instead of 12 hours after signing in. Background refreshes do not count
+  as activity.
+- When a session ends, every page sends you to sign in, and signing in
+  takes you back to the page you were on, instead of leaving it showing
+  stale data.
+- Higher minimum versions of SQLAlchemy, cryptography (now 51), pysnmp,
+  tomlkit, and coverage; CI uses setup-node 7.2.0.
+
+### Fixed
+
+- On Equipment, a patch cable from a switch on a rack's top to a patch
+  panel on the same rack runs straight to the panel instead of out to the
+  page's right edge and back.
+
 ## 0.5.5 (2026-11-28)
 
 ### Added
