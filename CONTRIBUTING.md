@@ -149,9 +149,20 @@ when it keeps these rules:
   reported down"), not in terms of your own equipment.
 - Open a pull request against `main` with what changed and how you
   tested it. Run the gate first and include its result.
-- LabRat is developed in a separate upstream repository and published
-  here at each release, so accepted pull requests are carried upstream
-  with your authorship and come back in the next release.
+- Review happens here, on your pull request. You don't need to rebase
+  onto newer releases; a conflict with work that isn't public yet is ours
+  to resolve, not yours. We ask for a rebase only when your branch can't
+  be carried over as it is, such as when it contains a merge of `main`.
+- An accepted pull request is merged here with a merge commit, so your
+  commits keep your name in the project's history. It lands on `main`
+  when it's merged. Releases are cut separately, on their own schedule;
+  the first release that includes your change thanks you in its
+  changelog.
+- Branch from `main` as it is when you start, even if other pull requests
+  were merged since the last release.
+- The project's own day-to-day work happens in a separate repository and
+  arrives here one release at a time, so `main` moves in release-sized
+  steps.
 
 ## License
 

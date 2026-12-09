@@ -31,7 +31,7 @@ from labrat.auth.session import csrf_token, current_display, current_user, note_
 from labrat.displays import DISPLAY_LIFETIME
 from labrat.auth.setup_code import ensure_setup_code, remove_setup_code, setup_code_path
 from labrat.auth.throttle import SignInThrottle
-from labrat.pages.navigation import location_menu
+from labrat.pages.navigation import location_menu, section_menus
 from labrat.themes import current_accent, current_theme
 from labrat.config import load_local_config, local_config_path
 from labrat.database import database_path, make_engine, make_session_factory
@@ -162,7 +162,8 @@ def create_app(database_override: Path | None = None) -> Flask:
 
         Returns:
             dict[str, Any]: Template variables for navigation (including the
-                Locations menu's sites and rooms), POST forms,
+                Locations menu's sites and rooms, and ``section_menus``: the Discovery,
+                Cluster, and Networks dropdowns), POST forms,
                 the header status strip (``source_strip``), the footer version and
                 its build (``app_build``: commit link and pull request), and this
                 browser's theme (``data-theme`` on every page).
@@ -171,11 +172,13 @@ def create_app(database_override: Path | None = None) -> Flask:
         display = current_display() if viewer is None else None
         source_status: list[dict[str, Any]] = []
         locations_menu: list[dict[str, Any]] = []
+        section_menu_list: list[dict[str, Any]] = []
         if viewer is not None or display is not None:
             with app.extensions["labrat_session_factory"]() as db:
                 source_status = source_health(db)
                 if viewer is not None:
                     locations_menu = location_menu(db)
+                    section_menu_list = section_menus(db)
         return {
             "viewer": viewer,
             "display": display,
@@ -183,6 +186,7 @@ def create_app(database_override: Path | None = None) -> Flask:
             "source_status": source_status,
             "source_strip": header_sources(source_status),
             "locations_menu": locations_menu,
+            "section_menus": section_menu_list,
             "app_version": build.version,
             "app_build": build,
             "theme": current_theme(),

@@ -19,7 +19,7 @@ collector.proxmox_live, collector.runner, collector.sightings,
 collector.smartctl, collector.sources, collector.store,
 collector.unifi_network, collector.wireless_clients,
 discovery.observation_ignores, discovery_settings, exporter_targets,
-integrations, linux_machines, pages.private, pages.status.
+integrations, linux_machines, pages.navigation, pages.private, pages.status.
 """
 
 from datetime import datetime

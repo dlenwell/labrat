@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from labrat.build import Build
 
-__version__ = "0.5.6"
+__version__ = "0.5.7"
 
 
 def release_version() -> str:

@@ -366,6 +366,30 @@ class StoredTelemetryTests(unittest.TestCase):
         self.assertEqual((networks["br20"]["vlan"], networks["br20"]["guests"]), (20, 1))
         self.assertIsNone(networks["vmbr0"]["vlan"])
 
+    def test_header_dropdowns_list_tabs_storage_and_nodes(self):
+        """Discovery, Cluster, and Networks are dropdowns of their tabs; Cluster
+        also lists Storage's sections in use and each node, marking the open one."""
+        self.add_node()
+        with self.factory.begin() as db:
+            host = db.scalar(select(DiscoveredDevice))
+            details = json.loads(host.details_json)
+            details["proxmox_node"] = {"zfs": [{"name": "tank"}]}
+            details["proxmox_cluster"] = {"uses_ceph": False}
+            host.details_json = json.dumps(details)
+        page = self.client.get("/cluster/storage?sub=zfs").get_data(as_text=True)
+        header = page.split('<header class="site-header">')[1].split("</header>")[0]
+        menus = {name: header.split(f'data-menu="{name}"')[1].split("</details>")[0]
+                 for name in ("discovery", "cluster", "networks")}
+        self.assertIn('href="/topology/clients"', menus["discovery"])
+        self.assertIn('class="nav-menu-button is-current"', menus["cluster"])
+        self.assertNotIn("is-current", menus["networks"])
+        for path in ("/cluster", "/cluster/compute", "/cluster/networks", "/cluster/nodes/node-a"):
+            self.assertIn(f'href="{path}"', menus["cluster"])
+        self.assertIn('href="/cluster/storage" aria-current="page"', menus["cluster"])
+        self.assertIn('href="/cluster/storage?sub=zfs" title="ZFS" aria-current="page"', menus["cluster"])
+        self.assertNotIn("sub=ceph", menus["cluster"])
+        self.assertIn('href="/networks/wifi"', menus["networks"])
+
     def test_routes(self):
         """Every tab renders, unknown tabs 404, and old Nodes links redirect."""
         for path in ("/cluster", "/cluster/compute", "/cluster/storage", "/cluster/nodes", "/cluster/nodes/node-a"):

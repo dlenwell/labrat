@@ -7,7 +7,7 @@ and from their logical network interfaces. Nothing here contacts Proxmox.
 Plain Linux machines read by node_exporter and smartctl_exporter targets
 come as one more source (``labrat/linux_machines.py``).
 
-Used by: app, linux_machines.
+Used by: app, linux_machines, pages.navigation.
 """
 
 from datetime import datetime, timezone

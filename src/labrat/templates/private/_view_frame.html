@@ -13,6 +13,13 @@
   them inline (the wrapper is layout-free); phones fold them behind a ☰
   button at the far right of the tool row that drops them down as a panel
   (view-frame.js). A view may unhide the dot to flag changed settings.
+
+  segmented(id, label, options): a view style with every choice shown and
+  the current one lit (owner: no buttons that cycle through states). One
+  icon button per (value, label) option, in a pill track like the view
+  switch; the caller
+  block gets the value and draws its icon. view-frame.js `bindSegmented`
+  wires it as a radio group.
 #}
 {% macro discovery_switch(current) -%}
 <nav class="room-view-switch" aria-label="Discovery views">
@@ -31,4 +38,15 @@
     {{ caller() }}
   </div>
 </div>
+{%- endmacro %}
+
+
+{% macro segmented(id, label, options) -%}
+<span class="view-segmented" id="{{ id }}" role="radiogroup" aria-label="{{ label }}">
+  {%- for value, text in options %}
+  <button class="button button-quiet room-icon-button view-segment" type="button" role="radio" aria-checked="false" tabindex="-1" data-value="{{ value }}" aria-label="{{ text }}" title="{{ text }}" data-tooltip="{{ text }}">
+    {{ caller(value) }}
+  </button>
+  {%- endfor %}
+</span>
 {%- endmacro %}

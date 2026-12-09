@@ -36,13 +36,7 @@
     const summaryLine = document.getElementById("cluster-summary");
     const notice = document.getElementById("cluster-notice");
     const sourcePicker = document.getElementById("cluster-sources");
-    const groupButton = document.getElementById("cluster-group");
-    const styleButton = document.getElementById("cluster-network-style");
-    const computeButton = document.getElementById("cluster-compute-style");
-    const zfsButton = document.getElementById("cluster-zfs-style");
     const COMPUTE_STYLES = ["cards", "list", "map"];
-    /** ZFS and Ceph styles: the drawn shelf or the plain view (a toggle). */
-    const ZFS_STYLES = ["shelf", "cards"];
     /** How often a node or storage screen redraws while visible. */
     const LIVE_REFRESH_MS = 30000;
     /** When the cluster data was last loaded (ms since the epoch). */
@@ -81,7 +75,7 @@
         const query = params.toString();
         window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
     }
-    if (!["cards", "list", "map"].includes(state.computeStyle)) {
+    if (!COMPUTE_STYLES.includes(state.computeStyle)) {
         state.computeStyle = "cards";
     }
 
@@ -128,9 +122,10 @@
         const vms = guests.filter((guest) => guest.kind === "vm");
         const containers = guests.filter((guest) => guest.kind === "container");
 
+        const base = app.dataset.base;
         const tiles = stats([
             statTile({
-                label: "Nodes online", value: `${online.length} of ${nodes.length}`,
+                label: "Nodes online", href: `${base}/nodes`, value: `${online.length} of ${nodes.length}`,
                 caption: source.cluster
                     && source.cluster.quorate === false
                     ? "Cluster not quorate"
@@ -144,7 +139,7 @@
                 },
             }),
             statTile({
-                label: "Guests running", value: `${running.length} of ${guests.length}`,
+                label: "Guests running", href: `${base}/compute`, value: `${running.length} of ${guests.length}`,
                 caption: `${vms.length} VM${vms.length === 1 ? "" : "s"} · ${containers.length} container${containers.length === 1 ? "" : "s"}`,
                 meter: {
                     total: guests.length, used: running.length,
@@ -185,7 +180,7 @@
                 tip: ["Memory allocated", "The memory configured on running guests."],
             }),
             statTile({
-                label: "Storage used", value: bytes(storeUsed), caption: `${percent(storeTotal ? storeUsed / storeTotal : null)} of ${bytes(storeTotal)}`,
+                label: "Storage used", href: `${base}/storage`, value: bytes(storeUsed), caption: `${percent(storeTotal ? storeUsed / storeTotal : null)} of ${bytes(storeTotal)}`,
                 meter: {
                     total: storeTotal, used: storeUsed,
                     label: `${bytes(storeUsed)} of ${bytes(storeTotal)} storage used`,
@@ -197,11 +192,22 @@
         if (ceph && ceph.health) {
             const tone = ceph.health === "HEALTH_OK" ? "on" : ceph.health === "HEALTH_WARN" ? "warn" : "alarm";
             tiles.append(statTile({
-                label: "Ceph", value: ({
+                label: "Ceph", href: `${base}/storage?sub=ceph`, value: ({
                     HEALTH_OK: "Healthy", HEALTH_WARN: "Warning", HEALTH_ERR: "Error"
                 })[ceph.health] || ceph.health,
                 caption: `${ceph.osds.up ?? "?"} of ${ceph.osds.total ?? "?"} OSDs up · ${ceph.osds.in ?? "?"} in`,
                 lamp: { tone, label: ceph.health },
+            }));
+        }
+
+        // ZFS pools, one click from the Summary (owner: too many clicks).
+        const zfsPools = nodes.flatMap((node) => node.zfs || []);
+        if (zfsPools.length) {
+            const unwell = zfsPools.filter((pool) => (pool.state || pool.health) !== "ONLINE");
+            tiles.append(statTile({
+                label: "ZFS pools", href: `${base}/storage?sub=zfs`, value: String(zfsPools.length),
+                caption: unwell.length ? `${unwell.length} not online` : "all online",
+                lamp: { tone: unwell.length ? "warn" : "on", label: unwell.length ? "Not all online" : "Online" },
             }));
         }
 
@@ -239,7 +245,7 @@
         ]);
         const nodeCards = el("div", { class: "cluster-node-grid" }, nodes.map((node) => nodeCard(source, node)));
         const summaryPools = mergeLocal(pools);
-        const storage = storageBars(summaryPools);
+        const storage = storageBars(summaryPools, source);
         const tasks = panel(
             "Tasks · timeline", [tasksTimeline(source)],
             { hue: "compute", aside: "last 24 hours by node; bars ran over two minutes" }
@@ -321,7 +327,10 @@
         const card = el("article", { class: `cluster-card cluster-node${isOnline ? "" : " is-offline"}` }, [
             el("header", { class: "cluster-node-heading" }, [
                 lamp(isOnline ? "on" : "alarm", isOnline ? "Online" : "Offline"),
-                el("h3", { text: node.name }),
+                el("h3", {}, [el("a", {
+                    class: "cluster-node-link", href: `${app.dataset.base}/nodes/${encodeURIComponent(node.remote_id)}`,
+                    text: node.name, title: `Open ${node.name}'s screen`,
+                })]),
                 el("span", { class: "cluster-muted", text: isOnline ? `up ${uptime(node.uptime)}` : "offline" }),
             ]),
             el("p", { class: "cluster-node-model", title: node.cpu_model || "", text: node.cpu_model ? `${node.cpu_model} · ${node.cores ?? "?"} cores / ${node.threads ?? node.maxcpu ?? "?"} threads` : `${node.maxcpu ?? "?"} CPUs` }),
@@ -515,9 +524,10 @@
     /**
      * Usage bars for storage pools, largest first, each against its own size.
      * @param {Array<object>} pools Unique storage pools.
+     * @param {object|null} [source] Source view; given, each bar links to its detail.
      * @returns {HTMLElement} The bar list.
      */
-    function storageBars(pools) {
+    function storageBars(pools, source = null) {
         return bars([...pools].sort((a, b) => b.total - a.total).map((pool) => {
             const where = pool.shared
                 ? "shared"
@@ -526,10 +536,32 @@
                 : pool.nodes[0];
             return {
                 label: pool.storage, sub: `${pool.type} · ${where}`, value: pool.used || 0, total: pool.total,
+                href: source ? storageHref(source, pool) : null,
                 tip: [pool.storage, `${pool.type}, ${pool.shared ? "shared" : "local: " + pool.nodes.join(", ")}`,
                     `${bytes(pool.used)} of ${bytes(pool.total)} (${percent(pool.total ? pool.used / pool.total : 0)})`],
             };
         }), { format: bytes, scale: "row", sort: false });
+    }
+
+    /**
+     * Where a storage's detail is: its ZFS pools, its Ceph pool, or Storage.
+     * @param {object} source Source view.
+     * @param {object} pool Unique storage pool.
+     * @returns {string} Address on this page.
+     */
+    function storageHref(source, pool) {
+        const base = `${app.dataset.base}/storage`;
+        if (pool.type === "zfspool") {
+            return `${base}?sub=zfs`;
+        }
+        if (pool.type === "rbd" || pool.type === "cephfs") {
+            const config = ((source.cluster && source.cluster.storage_config) || [])
+                .find((item) => item.storage === pool.storage);
+            return config && config.pool && pool.type === "rbd"
+                ? `${base}?sub=ceph&pool=${encodeURIComponent(config.pool)}`
+                : `${base}?sub=ceph`;
+        }
+        return base;
     }
 
     /**
@@ -1728,34 +1760,9 @@
             tools.hidden = tools.dataset.tools !== state.view
                 || (tools.dataset.tools === "storage" && state.storageSub !== "zfs" && state.storageSub !== "ceph");
         }
-        const zfsLabel = state.zfsStyle === "shelf"
-            ? "Showing drive bays; show cards"
-            : "Showing cards; show drive bays";
-        zfsButton.setAttribute("aria-pressed", String(state.zfsStyle === "shelf"));
-        for (const name of ["aria-label", "title", "data-tooltip"]) {
-            zfsButton.setAttribute(name, zfsLabel);
+        for (const [key, show] of Object.entries(styleControls)) {
+            show(state[key]);
         }
-        zfsButton.dataset.style = state.zfsStyle;
-        const byNode = state.groupBy === "node";
-        const groupLabel = byNode ? "Grouped by node; group by VLAN" : "Grouped by VLAN; group by node";
-        groupButton.setAttribute("aria-pressed", String(byNode));
-        for (const name of ["aria-label", "title", "data-tooltip"]) {
-            groupButton.setAttribute(name, groupLabel);
-        }
-        groupButton.dataset.group = state.groupBy;
-        const asDiagram = state.networkStyle === "diagram";
-        const styleLabel = asDiagram ? "Showing diagram; show grid" : "Showing grid; show diagram";
-        styleButton.setAttribute("aria-pressed", String(asDiagram));
-        for (const name of ["aria-label", "title", "data-tooltip"]) {
-            styleButton.setAttribute(name, styleLabel);
-        }
-        styleButton.dataset.style = state.networkStyle;
-        const nextStyle = COMPUTE_STYLES[(COMPUTE_STYLES.indexOf(state.computeStyle) + 1) % COMPUTE_STYLES.length];
-        const computeLabel = `Showing ${state.computeStyle}; show ${nextStyle}`;
-        for (const name of ["aria-label", "title", "data-tooltip"]) {
-            computeButton.setAttribute(name, computeLabel);
-        }
-        computeButton.dataset.style = state.computeStyle;
         // A node link from the Health tab may name another source's node.
         if (data && state.view === "nodes" && state.node) {
             const owner = data.sources.findIndex((item) => item.nodes.some((node) => node.remote_id === state.node));
@@ -1853,13 +1860,45 @@
             render();
         });
     }
-    window.addEventListener("popstate", () => {
-        const parts = window.location.pathname.replace(/\/$/, "").split("/");
+    /**
+     * Take the tab, node, and Storage subtabs from a Cluster address.
+     * @param {URL|Location} url The address.
+     */
+    function readAddress(url) {
+        const parts = url.pathname.replace(/\/$/, "").split("/");
         const at = parts.indexOf("cluster");
         const view = parts[at + 1];
         state.view = view && view in drawers ? view : "summary";
         state.node = state.view === "nodes" ? decodeURIComponent(parts[at + 2] || "") : state.node;
+        if (state.view === "storage") {
+            const params = new URLSearchParams(url.search);
+            state.storageSub = params.get("sub") || "overview";
+            state.cephPool = params.get("pool") || "overview";
+        }
+    }
+    window.addEventListener("popstate", () => {
+        readAddress(window.location);
         render();
+    });
+    // Links into the page itself (Summary tiles and cards, Attention items)
+    // switch in place, like the tabs, so a deep view is one click away.
+    app.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href]");
+        if (!link || link.matches("[data-tab]") || event.defaultPrevented
+            || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+            return;
+        }
+        const url = new URL(link.href, window.location.href);
+        const base = app.dataset.base.replace(/\/$/, "");
+        if (url.origin !== window.location.origin
+            || (url.pathname !== base && !url.pathname.startsWith(`${base}/`))) {
+            return;
+        }
+        event.preventDefault();
+        readAddress(url);
+        window.history.pushState({ view: state.view }, "", `${url.pathname}${url.search}`);
+        render();
+        window.scrollTo(0, 0);
     });
     for (const input of app.querySelectorAll("[data-kind]")) {
         input.addEventListener("change", () => {
@@ -1875,26 +1914,22 @@
         state.templates = event.target.checked;
         render();
     });
-    groupButton.addEventListener("click", () => {
-        state.groupBy = state.groupBy === "node" ? "vlan" : "node";
-        writePreference("labrat.cluster.groupBy", state.groupBy);
-        render();
-    });
-    computeButton.addEventListener("click", () => {
-        state.computeStyle = COMPUTE_STYLES[(COMPUTE_STYLES.indexOf(state.computeStyle) + 1) % COMPUTE_STYLES.length];
-        writePreference("labrat.cluster.computeStyle", state.computeStyle);
-        render();
-    });
-    zfsButton.addEventListener("click", () => {
-        state.zfsStyle = ZFS_STYLES[(ZFS_STYLES.indexOf(state.zfsStyle) + 1) % ZFS_STYLES.length];
-        writePreference("labrat.cluster.zfsStyle", state.zfsStyle);
-        render();
-    });
-    styleButton.addEventListener("click", () => {
-        state.networkStyle = state.networkStyle === "diagram" ? "grid" : "diagram";
-        writePreference("labrat.cluster.networkStyle", state.networkStyle);
-        render();
-    });
+    // View styles: every choice shown, the current one lit (owner: no
+    // buttons that cycle through states). Each is remembered.
+    const styleControls = Object.fromEntries([
+        ["computeStyle", "cluster-compute-style", "labrat.cluster.computeStyle"],
+        ["groupBy", "cluster-group", "labrat.cluster.groupBy"],
+        ["networkStyle", "cluster-network-style", "labrat.cluster.networkStyle"],
+        // The key kept its first name, from when only ZFS had the style.
+        ["zfsStyle", "cluster-zfs-style", "labrat.cluster.zfsStyle"],
+    ].map(([key, id, preference]) => [key, window.LabratViewFrame.bindSegmented(
+        document.getElementById(id),
+        (value) => {
+            state[key] = value;
+            writePreference(preference, value);
+            render();
+        }
+    )]));
     document.getElementById("cluster-refresh").addEventListener("click", load);
     // Sitting on a node or storage screen, redraw every 30 s while the page
     // is visible (the collector pulls node and guest state about every 20 s

@@ -3,6 +3,32 @@
 What each release adds, newest first. Entries start as a draft from
 `scripts/changelog.py` and are kept short.
 
+## 0.5.7 (2026-12-09)
+
+### Added
+
+- **Linux machine health** (optional, read-only; contributed by Orson
+  Badger, thank you): machines that only exporters read now show on the
+  Cluster page as "Linux machines", drawn like Proxmox nodes with drive
+  shelves and ZFS views. node_exporter adds memory, load, filesystems,
+  ZFS pools, and real per-drive activity; a new smartctl_exporter
+  integration reads every drive's SMART health; a new nvidia_gpu_exporter
+  integration reads NVIDIA cards (temperature, fan, power, use, memory,
+  and throttling). A new **Health** tab shows every machine at a glance as
+  ok, warning, failing, or no data, with the reasons.
+
+### Changed
+
+- Cluster view styles show every choice as a segmented control instead of
+  one button cycling through them.
+- Fewer clicks to deep Cluster views: Summary tiles and storage bars open
+  ZFS, Ceph pools, and node screens directly.
+- The Discovery, Cluster, and Networks header menus list each page's tabs.
+- Contributing: pull requests are reviewed and merged here on GitHub with
+  a merge commit, keeping each contributor's commits under their name,
+  and ship in the next release. Branch from `main` as it is; a rebase is
+  only asked for when a branch contains a merge of `main`.
+
 ## 0.5.6 (2026-12-08)
 
 ### Added

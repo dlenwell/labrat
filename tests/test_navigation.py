@@ -40,8 +40,8 @@ class NavigationTests(unittest.TestCase):
         self.assertLess(menu.index(">Annex<"), menu.index(">cabin<"))
         self.assertLess(menu.index(">cabin<"), menu.index(">Home<"))
         self.assertLess(menu.index(f'href="/areas/{room}"'), menu.index(f'href="/areas/{office}"'))
-        self.assertIn(f'class="locations-menu-rooms" id="nav-rooms-{site}" aria-label="Areas in Home"', menu)
-        self.assertEqual(menu.count('class="locations-menu-site"'), 3)
+        self.assertIn(f'class="nav-menu-sub" id="nav-rooms-{site}" aria-label="Areas in Home"', menu)
+        self.assertEqual(menu.count('class="nav-menu-group"'), 3)
         self.assertNotIn("locations-menu-toggle", menu)
         self.assertNotIn("aria-expanded", menu)
         # Rooms belong to their location in one inline list, without controls.
@@ -67,7 +67,9 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(page.count('aria-current="page"'), 1)
         self.assertIn('href="/home" aria-current="page">Home</a>', page)
         page = self.header(self.client.get("/topology/clients").get_data(as_text=True))
-        self.assertIn('href="/topology" aria-current="page">Discovery</a>', page)
+        discovery = page.split('data-menu="discovery"')[1].split("</details>")[0]
+        self.assertIn('class="nav-menu-button is-current"', discovery)
+        self.assertIn('href="/topology/clients" aria-current="page">Clients</a>', discovery)
 
     def test_long_room_labels_keep_their_full_accessible_name(self):
         """Cap visible room names at twelve characters without losing the name."""

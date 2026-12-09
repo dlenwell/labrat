@@ -5,6 +5,8 @@
 
 Authentication is enforced by shared session utilities, rather than repeated
 in each route. HTML navigation redirects anonymous visitors to ``/signin``.
+
+Used by: app, pages.navigation.
 """
 
 import re
