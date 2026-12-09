@@ -18,9 +18,14 @@ A target's stored state::
                "kind" ("temp" or "fan"), "value", "max", "crit"}
 
 Each collector keeps its own time and state, so a good read of one never makes
-the other's old readings current.
+the other's old readings current. The same pass also hands the families
+``collector/node_system.py`` reads (memory, load, filesystems, ZFS pools) to
+it; their block is ``state["system"]``. GPU readings (``amdgpu`` and other
+graphics chips) are labelled ``GPU``.
 
-Used by: collector.exporter_collection, exporter_targets, integrations.
+Used by: collector.exporter_collection, collector.nvidia,
+collector.smartctl, exporter_targets, integrations, linux_machines,
+machine_health.
 """
 
 from __future__ import annotations
@@ -32,12 +37,13 @@ import math
 import re
 import threading
 import time
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Container, Iterable, Iterator
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
 from labrat.coerce import mac_address
+from labrat.collector import node_system
 
 COLLECTORS = ("hwmon", "thermal_zone")
 MAX_BODY_BYTES = 4 * 1024 * 1024
@@ -56,6 +62,10 @@ TEMP_RANGE = (-40.0, 150.0)
 FAN_RANGE = (0.0, 30000.0)
 #: CPU evidence (``cpu_temperature``).
 CPU_THERMAL_ZONES = {"x86_pkg_temp", "cpu-thermal", "cpu_thermal"}
+#: What a hwmon chip measures, for grouping readings (graphics chips are
+#: ``node_system.GPU_CHIPS``).
+_CHIP_ROLES = {"coretemp": "cpu", "k10temp": "cpu", "zenpower": "cpu", "cpu_thermal": "cpu",
+               "nvme": "drive", "drivetemp": "drive"}
 
 _FAMILIES = {
     "node_hwmon_temp_celsius", "node_hwmon_temp_max_celsius", "node_hwmon_temp_crit_celsius",
@@ -78,6 +88,8 @@ class Snapshot:
         nodename: ``node_uname_info`` ``nodename``, or None.
         incomplete: Collectors with a sensor line that did not parse
             (reported as failed, so their last readings are kept).
+        system: The machine's vital signs (``node_system.Accumulator.finish``),
+            or None when not parsed.
     """
 
     collectors: dict[str, bool | None]
@@ -85,6 +97,7 @@ class Snapshot:
     macs: list[str] = field(default_factory=list)
     nodename: str | None = None
     incomplete: set[str] = field(default_factory=set)
+    system: dict | None = None
 
 
 def _labels(text: str | None) -> dict[str, str] | None:
@@ -182,13 +195,43 @@ def _in_range(value: float | None, bounds: tuple[float, float]) -> float | None:
 def _threshold(value: float | None) -> float | None:
     """A hardware limit; chips that report 0 (or less) mean "none".
 
+    Some NVMe sensors report an unset limit as 65261.85 °C (an all-ones
+    register), so a limit past the plausible temperature range is none too.
+
     Args:
         value: The reported limit.
 
     Returns:
         float | None: The limit, or None.
     """
-    return value if value is not None and value > 0 else None
+    return value if value is not None and 0 < value <= TEMP_RANGE[1] else None
+
+
+def iter_samples(text: str, families: Container[str]) -> Iterator[tuple[str, dict[str, str], float | None]]:
+    """Yield each well-formed sample of some families from a text-format page.
+
+    Lines of other families, comments, and malformed lines are skipped.
+
+    Args:
+        text: The response body.
+        families: The metric names wanted.
+
+    Yields:
+        tuple[str, dict[str, str], float | None]: The name, its unescaped
+            labels, and its value (None when not a finite number).
+    """
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line[0] == "#":
+            continue
+        name = re.split(r"[{\s]", line, maxsplit=1)[0]
+        if name not in families:
+            continue
+        match = _LINE.match(line)
+        labels = _labels(match["labels"]) if match else None
+        if labels is None or not _number_text(match["value"]):
+            continue
+        yield name, labels, _finite(match["value"])
 
 
 def parse(text: str) -> Snapshot | None:
@@ -212,12 +255,13 @@ def parse(text: str) -> Snapshot | None:
     macs: list[str] = []
     nodename = None
     incomplete: set[str] = set()
+    system = node_system.Accumulator()
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line[0] == "#":
             continue
         name = re.split(r"[{\s]", line, maxsplit=1)[0]
-        if name not in _FAMILIES:
+        if name not in _FAMILIES and name not in node_system.FAMILIES:
             continue
         match = _LINE.match(line)
         labels = _labels(match["labels"]) if match else None
@@ -228,6 +272,10 @@ def parse(text: str) -> Snapshot | None:
                 incomplete.add(_COLLECTOR_OF[name])
             continue
         value = _finite(match["value"])
+        if name in node_system.FAMILIES:
+            system.add(name, labels, value)
+            if name not in _FAMILIES:
+                continue
         if name == "node_scrape_collector_success":
             seen_status = True
             if labels.get("collector") in collectors:
@@ -278,7 +326,8 @@ def parse(text: str) -> Snapshot | None:
     ]
     for readings in (hwmon, thermal):
         _set_display(readings)
-    return Snapshot(collectors, {"hwmon": hwmon, "thermal_zone": thermal}, macs, nodename, incomplete)
+    return Snapshot(collectors, {"hwmon": hwmon, "thermal_zone": thermal}, macs, nodename, incomplete,
+                    system.finish())
 
 
 def _reading(chip: str, sensor: str, kind: str, value: float, chip_names: dict[str, str],
@@ -298,17 +347,30 @@ def _reading(chip: str, sensor: str, kind: str, value: float, chip_names: dict[s
     Returns:
         dict: The reading.
     """
-    return {"key": f"{chip}/{sensor}", "chip": chip, "chip_name": chip_names.get(chip, chip), "sensor": sensor,
-            "label": sensor_labels.get((chip, sensor), sensor), "kind": kind, "value": round(value, 1),
-            "max": maximum, "crit": critical}
+    reading = {"key": f"{chip}/{sensor}", "chip": chip, "chip_name": chip_names.get(chip, chip), "sensor": sensor,
+               "label": sensor_labels.get((chip, sensor), sensor), "kind": kind, "value": round(value, 1),
+               "max": maximum, "crit": critical}
+    role = _CHIP_ROLES.get(reading["chip_name"]) or ("gpu" if reading["chip_name"] in node_system.GPU_CHIPS else None)
+    if role:
+        reading["role"] = role
+    return reading
 
 
 def _set_display(readings: list[dict]) -> None:
     """Name each reading; repeated labels get their chip name added.
 
+    A graphics chip's readings read ``GPU edge`` (``GPU 2 edge`` when the
+    machine has several), so a GPU's ``edge`` is never mistaken for another
+    chip's.
+
     Args:
         readings: Readings of one collector, updated in place.
     """
+    gpus = sorted({reading["chip"] for reading in readings if reading.get("role") == "gpu"})
+    for reading in readings:
+        if reading.get("role") == "gpu":
+            number = f" {gpus.index(reading['chip']) + 1}" if len(gpus) > 1 else ""
+            reading["label"] = f"GPU{number} {reading['label']}"
     counts: dict[str, int] = {}
     for reading in readings:
         counts[reading["label"]] = counts.get(reading["label"], 0) + 1
@@ -405,6 +467,8 @@ def apply_snapshot(state: dict | None, snapshot: Snapshot, now: datetime) -> dic
             blocks[name].update(available=False, error=f"{name} {reason}")
     new["collectors"] = blocks
     new["identity"] = {"macs": snapshot.macs, "nodename": snapshot.nodename}
+    if snapshot.system is not None:
+        new["system"] = node_system.fold(new.get("system"), snapshot.system, now)
     return new
 
 
@@ -423,6 +487,7 @@ def apply_failure(state: dict | None, error: str) -> dict:
     for block in blocks.values():
         block.update(available=False, error=error)
     new["collectors"] = blocks
+    new["system"] = node_system.fail(new.get("system"), error)
     return new
 
 
@@ -507,7 +572,8 @@ def _error_kind(exc: BaseException) -> str:
 
 
 def fetch(target: Target, deadline: float, session: requests.Session | None = None,
-          clock: Callable[[], float] = time.monotonic) -> tuple[str | None, str | None]:
+          clock: Callable[[], float] = time.monotonic,
+          read_seconds: float = READ_SECONDS) -> tuple[str | None, str | None]:
     """Request one ``/metrics`` page within the batch deadline.
 
     Args:
@@ -515,6 +581,7 @@ def fetch(target: Target, deadline: float, session: requests.Session | None = No
         deadline: ``clock()`` time the batch must finish by.
         session: HTTP session to use (one per thread).
         clock: Monotonic clock.
+        read_seconds: The read timeout (never past the deadline).
 
     Returns:
         tuple[str | None, str | None]: ``(body, None)`` or ``(None, error kind)``.
@@ -525,7 +592,7 @@ def fetch(target: Target, deadline: float, session: requests.Session | None = No
     client = session or requests.Session()
     try:
         with client.get(target.key, auth=target.auth, verify=target.verify, stream=True, allow_redirects=False,
-                        timeout=(min(CONNECT_SECONDS, remaining), min(READ_SECONDS, remaining)),
+                        timeout=(min(CONNECT_SECONDS, remaining), min(read_seconds, remaining)),
                         headers={"Accept": "text/plain"}) as response:
             if response.status_code != 200:
                 return None, f"http {response.status_code}"
@@ -545,7 +612,9 @@ def fetch(target: Target, deadline: float, session: requests.Session | None = No
 def run_batch(targets: Iterable[Target], deadline_seconds: float,
               fetcher: Callable[[Target, float], tuple[str | None, str | None]] | None = None,
               clock: Callable[[], float] = time.monotonic,
-              now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> list[Outcome]:
+              now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+              parser: Callable[[str], Any] | None = None,
+              read_seconds: float = READ_SECONDS) -> list[Outcome]:
     """Read targets fairly within one deadline, a few at a time.
 
     The least recently requested go first (never-requested first), so a
@@ -558,6 +627,11 @@ def run_batch(targets: Iterable[Target], deadline_seconds: float,
         fetcher: ``fetch``-compatible function (tests replace it).
         clock: Monotonic clock.
         now: Wall clock for ``requested_at``.
+        parser: Reads a page into the outcome's ``snapshot``, None when it
+            is not the expected page (default: :func:`parse`, node_exporter;
+            ``collector/smartctl.py`` passes its own).
+        read_seconds: The read timeout per request (smartctl_exporter runs
+            smartctl while it answers, so it may be slower to start).
 
     Returns:
         list[Outcome]: One per target, in the order they were tried.
@@ -581,10 +655,10 @@ def run_batch(targets: Iterable[Target], deadline_seconds: float,
             try:
                 if fetcher is None:
                     local.session = getattr(local, "session", None) or requests.Session()
-                    body, error = fetch(target, deadline, local.session, clock)
+                    body, error = fetch(target, deadline, local.session, clock, read_seconds)
                 else:
                     body, error = fetcher(target, deadline)
-                snapshot = parse(body or "") if error is None else None
+                snapshot = (parser or parse)(body or "") if error is None else None
                 if error is None and clock() > deadline:
                     # Fetched or parsed too late to count as this poll's reading.
                     error, snapshot = "deadline", None

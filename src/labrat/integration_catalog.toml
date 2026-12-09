@@ -275,3 +275,101 @@ min = 10
 max = 300
 allow_zero = true
 help = "Use 10–300 seconds, or 0 to read only during full collection."
+
+[integrations.smartctl_exporter]
+label = "smartctl_exporter"
+category = "compute"
+icon = "equipment"
+description = "Drive health (SMART) from Prometheus smartctl_exporter on any Linux machine (read-only, optional)"
+# No single controller address: it reads a list of exporter URLs.
+address = false
+
+# The reader's own client runs the test, against the first target.
+[integrations.smartctl_exporter.test]
+style = "adapter"
+path = "/metrics"
+auth_header = "Authorization"
+auth_template = ""
+response_key = ""
+collection_label = "smartctl_exporter metrics"
+
+[[integrations.smartctl_exporter.fields]]
+key = "targets"
+label = "Exporter URLs"
+type = "lines"
+required = true
+help = "One per line, such as http://machine.example:9633 (the path defaults to /metrics). Each shows on the machine whose node_exporter URL has the same host, or as a machine of its own."
+
+[[integrations.smartctl_exporter.fields]]
+key = "username"
+label = "Username"
+type = "text"
+required = false
+max_length = 255
+help = "Only when smartctl_exporter's web config requires Basic auth; sent to every URL above."
+
+[[integrations.smartctl_exporter.fields]]
+key = "password"
+label = "Password"
+type = "password"
+required = false
+
+[[integrations.smartctl_exporter.fields]]
+key = "interval_seconds"
+label = "Reading interval (seconds)"
+type = "number"
+required = true
+default = 300
+min = 60
+max = 3600
+allow_zero = true
+help = "Use 60–3600 seconds, or 0 to read at every full collection. Drives are read during full collections, at most this often."
+
+[integrations.nvidia_gpu_exporter]
+label = "nvidia_gpu_exporter"
+category = "compute"
+icon = "equipment"
+description = "NVIDIA graphics cards (temperature, fan, power, use, memory) from Prometheus nvidia_gpu_exporter on any Linux machine (read-only, optional)"
+# No single controller address: it reads a list of exporter URLs.
+address = false
+
+# The reader's own client runs the test, against the first target.
+[integrations.nvidia_gpu_exporter.test]
+style = "adapter"
+path = "/metrics"
+auth_header = "Authorization"
+auth_template = ""
+response_key = ""
+collection_label = "nvidia_gpu_exporter metrics"
+
+[[integrations.nvidia_gpu_exporter.fields]]
+key = "targets"
+label = "Exporter URLs"
+type = "lines"
+required = true
+help = "One per line, such as http://machine.example:9835 (the path defaults to /metrics). Each shows on the machine whose node_exporter URL has the same host, or as a machine of its own."
+
+[[integrations.nvidia_gpu_exporter.fields]]
+key = "username"
+label = "Username"
+type = "text"
+required = false
+max_length = 255
+help = "Only when nvidia_gpu_exporter's web config requires Basic auth; sent to every URL above."
+
+[[integrations.nvidia_gpu_exporter.fields]]
+key = "password"
+label = "Password"
+type = "password"
+required = false
+
+[[integrations.nvidia_gpu_exporter.fields]]
+key = "interval_seconds"
+label = "Reading interval (seconds)"
+type = "number"
+required = true
+default = 60
+min = 30
+max = 3600
+allow_zero = true
+help = "Use 30–3600 seconds, or 0 to read at every full collection. Cards are read during full collections, at most this often."

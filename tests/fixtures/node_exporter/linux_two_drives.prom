@@ -1,0 +1,184 @@
+# Cut from a node_exporter 1.9.1 page to the families LabRat reads; host, datasets, MACs, and serials replaced.
+# HELP node_boot_time_seconds Node boot time, in unixtime.
+# TYPE node_boot_time_seconds gauge
+node_boot_time_seconds 1.795648651e+09
+# HELP node_cpu_seconds_total Seconds the CPUs spent in each mode.
+# TYPE node_cpu_seconds_total counter
+node_cpu_seconds_total{cpu="0",mode="idle"} 547232.36
+node_cpu_seconds_total{cpu="0",mode="iowait"} 2721.86
+node_cpu_seconds_total{cpu="0",mode="irq"} 0
+node_cpu_seconds_total{cpu="0",mode="nice"} 19.86
+node_cpu_seconds_total{cpu="0",mode="softirq"} 800.33
+node_cpu_seconds_total{cpu="0",mode="steal"} 0
+node_cpu_seconds_total{cpu="0",mode="system"} 81927.07
+node_cpu_seconds_total{cpu="0",mode="user"} 33102.2
+node_cpu_seconds_total{cpu="1",mode="idle"} 609554.31
+node_cpu_seconds_total{cpu="1",mode="iowait"} 3013.45
+node_cpu_seconds_total{cpu="1",mode="irq"} 0
+node_cpu_seconds_total{cpu="1",mode="nice"} 13.46
+node_cpu_seconds_total{cpu="1",mode="softirq"} 532.45
+node_cpu_seconds_total{cpu="1",mode="steal"} 0
+node_cpu_seconds_total{cpu="1",mode="system"} 25880.1
+node_cpu_seconds_total{cpu="1",mode="user"} 29442.04
+node_cpu_seconds_total{cpu="2",mode="idle"} 607121.7
+node_cpu_seconds_total{cpu="2",mode="iowait"} 2867.74
+node_cpu_seconds_total{cpu="2",mode="irq"} 0
+node_cpu_seconds_total{cpu="2",mode="nice"} 11.29
+node_cpu_seconds_total{cpu="2",mode="softirq"} 334.38
+node_cpu_seconds_total{cpu="2",mode="steal"} 0
+node_cpu_seconds_total{cpu="2",mode="system"} 30433.24
+node_cpu_seconds_total{cpu="2",mode="user"} 28816.92
+node_cpu_seconds_total{cpu="3",mode="idle"} 446535.77
+node_cpu_seconds_total{cpu="3",mode="iowait"} 2347.13
+node_cpu_seconds_total{cpu="3",mode="irq"} 0
+node_cpu_seconds_total{cpu="3",mode="nice"} 12.75
+node_cpu_seconds_total{cpu="3",mode="softirq"} 92.09
+node_cpu_seconds_total{cpu="3",mode="steal"} 0
+node_cpu_seconds_total{cpu="3",mode="system"} 173883.67
+node_cpu_seconds_total{cpu="3",mode="user"} 48591.74
+# HELP node_disk_info Info of /sys/block/<block_device>.
+# TYPE node_disk_info gauge
+node_disk_info{device="sda",major="8",minor="0",model="",path="",revision="",rotational="1",serial="",wwn=""} 1
+node_disk_info{device="sdb",major="8",minor="16",model="",path="",revision="",rotational="0",serial="",wwn=""} 1
+# HELP node_dmi_info A metric with a constant '1' value labeled by bios_date, bios_release, bios_vendor, bios_version, board_asset_tag, board_name, board_serial, board_vendor, board_version, chassis_asset_tag, chassis_serial, chassis_vendor, chassis_version, product_family, product_name, product_serial, product_sku, product_uuid, product_version, system_vendor if provided by DMI.
+# TYPE node_dmi_info gauge
+node_dmi_info{bios_date="",bios_release="",bios_vendor="American Megatrends Inc.",bios_version="",board_asset_tag="",board_name="EB-570 Pro",board_vendor="Example Boards",board_version="",chassis_asset_tag="",chassis_vendor="To Be Filled By O.E.M.",chassis_version="To Be Filled By O.E.M.",product_family="To Be Filled By O.E.M.",product_name="To Be Filled By O.E.M.",product_sku="",product_version="To Be Filled By O.E.M.",system_vendor="To Be Filled By O.E.M."} 1
+# HELP node_filesystem_avail_bytes Filesystem space available to non-root users in bytes.
+# TYPE node_filesystem_avail_bytes gauge
+node_filesystem_avail_bytes{device="/dev/sdb1",device_error="",fstype="vfat",mountpoint="/boot/efi"} 1.11855616e+09
+node_filesystem_avail_bytes{device="/dev/sdb2",device_error="",fstype="ext4",mountpoint="/"} 1.19388868608e+11
+# HELP node_filesystem_device_error Whether an error occurred while getting statistics for the given device.
+# TYPE node_filesystem_device_error gauge
+node_filesystem_device_error{device="/dev/sdb1",device_error="",fstype="vfat",mountpoint="/boot/efi"} 0
+node_filesystem_device_error{device="/dev/sdb2",device_error="",fstype="ext4",mountpoint="/"} 0
+# HELP node_filesystem_readonly Filesystem read-only status.
+# TYPE node_filesystem_readonly gauge
+node_filesystem_readonly{device="/dev/sdb1",device_error="",fstype="vfat",mountpoint="/boot/efi"} 0
+node_filesystem_readonly{device="/dev/sdb2",device_error="",fstype="ext4",mountpoint="/"} 0
+# HELP node_filesystem_size_bytes Filesystem size in bytes.
+# TYPE node_filesystem_size_bytes gauge
+node_filesystem_size_bytes{device="/dev/sdb1",device_error="",fstype="vfat",mountpoint="/boot/efi"} 1.124995072e+09
+node_filesystem_size_bytes{device="/dev/sdb2",device_error="",fstype="ext4",mountpoint="/"} 5.01809635328e+11
+# HELP node_hwmon_chip_names Annotation metric for human-readable chip names
+# TYPE node_hwmon_chip_names gauge
+node_hwmon_chip_names{chip="0000:0d:00_0_0000:0e:00_0",chip_name="amdgpu"} 1
+node_hwmon_chip_names{chip="pci0000:00_0000:00:18_3",chip_name="k10temp"} 1
+node_hwmon_chip_names{chip="thermal_thermal_zone0",chip_name="iwlwifi_1"} 1
+# HELP node_hwmon_fan_rpm Hardware monitor for fan revolutions per minute (input)
+# TYPE node_hwmon_fan_rpm gauge
+node_hwmon_fan_rpm{chip="0000:0d:00_0_0000:0e:00_0",sensor="fan1"} 0
+# HELP node_hwmon_power_average_watt Hardware monitor for power usage in watts (average)
+# TYPE node_hwmon_power_average_watt gauge
+node_hwmon_power_average_watt{chip="0000:0d:00_0_0000:0e:00_0",sensor="power1"} 11
+# HELP node_hwmon_power_cap_watt Hardware monitor for power usage in watts (cap)
+# TYPE node_hwmon_power_cap_watt gauge
+node_hwmon_power_cap_watt{chip="0000:0d:00_0_0000:0e:00_0",sensor="power1"} 330
+# HELP node_hwmon_sensor_label Label for given chip and sensor
+# TYPE node_hwmon_sensor_label gauge
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="PPT",sensor="power1"} 1
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="edge",sensor="temp1"} 1
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="junction",sensor="temp2"} 1
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="mclk",sensor="freq2"} 1
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="mem",sensor="temp3"} 1
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="sclk",sensor="freq1"} 1
+node_hwmon_sensor_label{chip="0000:0d:00_0_0000:0e:00_0",label="vddgfx",sensor="in0"} 1
+node_hwmon_sensor_label{chip="pci0000:00_0000:00:18_3",label="Tctl",sensor="temp1"} 1
+# HELP node_hwmon_temp_celsius Hardware monitor for temperature (input)
+# TYPE node_hwmon_temp_celsius gauge
+node_hwmon_temp_celsius{chip="0000:0d:00_0_0000:0e:00_0",sensor="temp1"} 35
+node_hwmon_temp_celsius{chip="0000:0d:00_0_0000:0e:00_0",sensor="temp2"} 37
+node_hwmon_temp_celsius{chip="0000:0d:00_0_0000:0e:00_0",sensor="temp3"} 58
+node_hwmon_temp_celsius{chip="pci0000:00_0000:00:18_3",sensor="temp1"} 46.875
+node_hwmon_temp_celsius{chip="thermal_thermal_zone0",sensor="temp0"} 40
+node_hwmon_temp_celsius{chip="thermal_thermal_zone0",sensor="temp1"} 40
+# HELP node_hwmon_temp_crit_celsius Hardware monitor for temperature (crit)
+# TYPE node_hwmon_temp_crit_celsius gauge
+node_hwmon_temp_crit_celsius{chip="0000:0d:00_0_0000:0e:00_0",sensor="temp1"} 110
+node_hwmon_temp_crit_celsius{chip="0000:0d:00_0_0000:0e:00_0",sensor="temp2"} 110
+node_hwmon_temp_crit_celsius{chip="0000:0d:00_0_0000:0e:00_0",sensor="temp3"} 108
+# HELP node_load1 1m load average.
+# TYPE node_load1 gauge
+node_load1 1.12
+# HELP node_load15 15m load average.
+# TYPE node_load15 gauge
+node_load15 1.14
+# HELP node_load5 5m load average.
+# TYPE node_load5 gauge
+node_load5 1.1
+# HELP node_memory_MemAvailable_bytes Memory information field MemAvailable_bytes.
+# TYPE node_memory_MemAvailable_bytes gauge
+node_memory_MemAvailable_bytes 1.7338707968e+10
+# HELP node_memory_MemTotal_bytes Memory information field MemTotal_bytes.
+# TYPE node_memory_MemTotal_bytes gauge
+node_memory_MemTotal_bytes 3.356985344e+10
+# HELP node_memory_SwapFree_bytes Memory information field SwapFree_bytes.
+# TYPE node_memory_SwapFree_bytes gauge
+node_memory_SwapFree_bytes 8.272207872e+09
+# HELP node_memory_SwapTotal_bytes Memory information field SwapTotal_bytes.
+# TYPE node_memory_SwapTotal_bytes gauge
+node_memory_SwapTotal_bytes 8.589930496e+09
+# HELP node_network_info Non-numeric data from /sys/class/net/<iface>, value is always 1.
+# TYPE node_network_info gauge
+node_network_info{address="00:00:00:00:00:00",adminstate="up",broadcast="00:00:00:00:00:00",device="lo",duplex="",ifalias="",operstate="unknown"} 1
+node_network_info{address="00:00:5e:00:53:30",adminstate="up",broadcast="ff:ff:ff:ff:ff:ff",device="wlp5s0",duplex="",ifalias="",operstate="down"} 1
+node_network_info{address="00:00:5e:00:53:31",adminstate="up",broadcast="ff:ff:ff:ff:ff:ff",device="enp7s0",duplex="full",ifalias="",operstate="up"} 1
+# HELP node_os_info A metric with a constant '1' value labeled by build_id, id, id_like, image_id, image_version, name, pretty_name, variant, variant_id, version, version_codename, version_id.
+# TYPE node_os_info gauge
+node_os_info{build_id="",id="ubuntu",id_like="debian",image_id="",image_version="",name="Ubuntu",pretty_name="Ubuntu 24.04.2 LTS",variant="",variant_id="",version="24.04.2 LTS (Noble Numbat)",version_codename="noble",version_id="24.04"} 1
+# HELP node_scrape_collector_success node_exporter: Whether a collector succeeded.
+# TYPE node_scrape_collector_success gauge
+node_scrape_collector_success{collector="arp"} 1
+node_scrape_collector_success{collector="bcache"} 1
+node_scrape_collector_success{collector="bonding"} 0
+node_scrape_collector_success{collector="btrfs"} 1
+node_scrape_collector_success{collector="conntrack"} 0
+node_scrape_collector_success{collector="cpu"} 1
+node_scrape_collector_success{collector="cpufreq"} 1
+node_scrape_collector_success{collector="diskstats"} 1
+node_scrape_collector_success{collector="dmi"} 1
+node_scrape_collector_success{collector="edac"} 1
+node_scrape_collector_success{collector="entropy"} 1
+node_scrape_collector_success{collector="fibrechannel"} 0
+node_scrape_collector_success{collector="filefd"} 1
+node_scrape_collector_success{collector="filesystem"} 1
+node_scrape_collector_success{collector="hwmon"} 1
+node_scrape_collector_success{collector="infiniband"} 0
+node_scrape_collector_success{collector="ipvs"} 0
+node_scrape_collector_success{collector="loadavg"} 1
+node_scrape_collector_success{collector="mdadm"} 1
+node_scrape_collector_success{collector="meminfo"} 1
+node_scrape_collector_success{collector="netclass"} 1
+node_scrape_collector_success{collector="netdev"} 1
+node_scrape_collector_success{collector="netstat"} 1
+node_scrape_collector_success{collector="nfs"} 1
+node_scrape_collector_success{collector="nfsd"} 1
+node_scrape_collector_success{collector="nvme"} 0
+node_scrape_collector_success{collector="os"} 1
+node_scrape_collector_success{collector="powersupplyclass"} 1
+node_scrape_collector_success{collector="pressure"} 1
+node_scrape_collector_success{collector="rapl"} 1
+node_scrape_collector_success{collector="schedstat"} 1
+node_scrape_collector_success{collector="selinux"} 1
+node_scrape_collector_success{collector="sockstat"} 1
+node_scrape_collector_success{collector="softnet"} 1
+node_scrape_collector_success{collector="stat"} 1
+node_scrape_collector_success{collector="tapestats"} 0
+node_scrape_collector_success{collector="textfile"} 1
+node_scrape_collector_success{collector="thermal_zone"} 1
+node_scrape_collector_success{collector="time"} 1
+node_scrape_collector_success{collector="timex"} 1
+node_scrape_collector_success{collector="udp_queues"} 1
+node_scrape_collector_success{collector="uname"} 1
+node_scrape_collector_success{collector="vmstat"} 1
+node_scrape_collector_success{collector="watchdog"} 1
+node_scrape_collector_success{collector="xfs"} 1
+node_scrape_collector_success{collector="zfs"} 0
+# HELP node_thermal_zone_temp Zone temperature in Celsius
+# TYPE node_thermal_zone_temp gauge
+node_thermal_zone_temp{type="iwlwifi_1",zone="0"} 40
+# HELP node_time_seconds System time in seconds since epoch (1970).
+# TYPE node_time_seconds gauge
+node_time_seconds 1.7963230930266144e+09
+# HELP node_uname_info Labeled system information as provided by the uname system call.
+# TYPE node_uname_info gauge
+node_uname_info{domainname="(none)",machine="x86_64",nodename="lab-gpu-2",release="6.8.0-1-generic",sysname="Linux",version="#1-Ubuntu SMP PREEMPT_DYNAMIC Mon Jan 1 00:00:00 UTC 2024"} 1

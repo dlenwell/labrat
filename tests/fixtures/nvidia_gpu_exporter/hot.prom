@@ -1,0 +1,26 @@
+# Invented from two_cards.prom: the EXAMPLE GPU B at 88 °C with its clocks held down by heat, and its power brake on.
+nvidia_gpu_exporter_build_info{branch="HEAD",goarch="amd64",goos="linux",goversion="go1.27.4",revision="0",tags="fips140v1.0",version="1.19.0"} 1
+nvidia_smi_clocks_event_reasons_hw_power_brake_slowdown{uuid="GPU-00000000-0000-0000-0000-000000000000"} 0
+nvidia_smi_clocks_event_reasons_hw_power_brake_slowdown{uuid="GPU-00000000-0000-0000-0000-000000000001"} 1
+nvidia_smi_clocks_event_reasons_hw_thermal_slowdown{uuid="GPU-00000000-0000-0000-0000-000000000000"} 0
+nvidia_smi_clocks_event_reasons_hw_thermal_slowdown{uuid="GPU-00000000-0000-0000-0000-000000000001"} 1
+nvidia_smi_clocks_event_reasons_sw_thermal_slowdown{uuid="GPU-00000000-0000-0000-0000-000000000000"} 0
+nvidia_smi_clocks_event_reasons_sw_thermal_slowdown{uuid="GPU-00000000-0000-0000-0000-000000000001"} 0
+nvidia_smi_command_exit_code 0
+nvidia_smi_enforced_power_limit_watts{uuid="GPU-00000000-0000-0000-0000-000000000000"} 320
+nvidia_smi_enforced_power_limit_watts{uuid="GPU-00000000-0000-0000-0000-000000000001"} 215
+nvidia_smi_fan_speed_ratio{uuid="GPU-00000000-0000-0000-0000-000000000000"} 0
+nvidia_smi_fan_speed_ratio{uuid="GPU-00000000-0000-0000-0000-000000000001"} 0.4
+nvidia_smi_gpu_info{compute_cap="8.6",cuda_version="13.0",driver_model_current="[N/A]",driver_model_pending="[N/A]",driver_version="580.00.01",index="1",name="NVIDIA EXAMPLE GPU B",pci_bus_id="00000000:02:00.0",pci_sub_device_id="0x00000000",serial="0000000000000",uuid="GPU-00000000-0000-0000-0000-000000000001",vbios_version="00.00.00.00.0B"} 1
+nvidia_smi_gpu_info{compute_cap="8.6",cuda_version="13.0",driver_model_current="[N/A]",driver_model_pending="[N/A]",driver_version="580.00.01",index="0",name="NVIDIA EXAMPLE GPU A",pci_bus_id="00000000:01:00.0",pci_sub_device_id="0x00000000",serial="0000000000000",uuid="GPU-00000000-0000-0000-0000-000000000000",vbios_version="00.00.00.00.0A"} 1
+nvidia_smi_last_collect_success 1
+nvidia_smi_memory_total_bytes{uuid="GPU-00000000-0000-0000-0000-000000000000"} 1.7171480576e+10
+nvidia_smi_memory_total_bytes{uuid="GPU-00000000-0000-0000-0000-000000000001"} 8.589934592e+09
+nvidia_smi_memory_used_bytes{uuid="GPU-00000000-0000-0000-0000-000000000000"} 2.84164096e+08
+nvidia_smi_memory_used_bytes{uuid="GPU-00000000-0000-0000-0000-000000000001"} 1.6777216e+07
+nvidia_smi_power_draw_watts{uuid="GPU-00000000-0000-0000-0000-000000000000"} 20.09
+nvidia_smi_power_draw_watts{uuid="GPU-00000000-0000-0000-0000-000000000001"} 16.89
+nvidia_smi_temperature_gpu{uuid="GPU-00000000-0000-0000-0000-000000000000"} 43
+nvidia_smi_temperature_gpu{uuid="GPU-00000000-0000-0000-0000-000000000001"} 88
+nvidia_smi_utilization_gpu_ratio{uuid="GPU-00000000-0000-0000-0000-000000000000"} 0
+nvidia_smi_utilization_gpu_ratio{uuid="GPU-00000000-0000-0000-0000-000000000001"} 0

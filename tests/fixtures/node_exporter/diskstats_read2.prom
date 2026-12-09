@@ -1,0 +1,24 @@
+# node_exporter 1.9.1 diskstats and clock lines from one machine, read twice (read 2); nothing to scrub (device names and counters only).
+# HELP node_disk_io_time_seconds_total Total seconds spent doing I/Os.
+# TYPE node_disk_io_time_seconds_total counter
+node_disk_io_time_seconds_total{device="sda"} 10.915000000000001
+node_disk_io_time_seconds_total{device="sdb"} 2472.748
+node_disk_io_time_seconds_total{device="sdc"} 158.315
+node_disk_io_time_seconds_total{device="sdd"} 2474.635
+# HELP node_disk_read_bytes_total The total number of bytes read successfully.
+# TYPE node_disk_read_bytes_total counter
+node_disk_read_bytes_total{device="sda"} 3.160465408e+09
+node_disk_read_bytes_total{device="sdb"} 4.1393987584e+10
+node_disk_read_bytes_total{device="sdc"} 1.2194955776e+10
+node_disk_read_bytes_total{device="sdd"} 4.1547108352e+10
+# HELP node_disk_written_bytes_total The total number of bytes written successfully.
+# TYPE node_disk_written_bytes_total counter
+node_disk_written_bytes_total{device="sda"} 2048
+node_disk_written_bytes_total{device="sdb"} 8.01605632e+09
+node_disk_written_bytes_total{device="sdc"} 1.2672690176e+10
+node_disk_written_bytes_total{device="sdd"} 8.01605632e+09
+# HELP node_time_seconds System time in seconds since epoch (1970).
+# TYPE node_time_seconds gauge
+node_time_seconds 1.796326883572539e+09
+node_scrape_collector_success{collector="diskstats"} 1
+node_scrape_collector_success{collector="time"} 1

@@ -15,7 +15,8 @@ Every target due in a poll goes into one batch with one deadline
 (``collector/exporter.py``). Full scans read every target; fast polls read
 those whose own cadence has come round. See ``planning/specs/node-exporter.md``.
 
-Used by: collector.__main__, collector.runner, integrations.
+Used by: collector.__main__, collector.nvidia, collector.runner,
+collector.smartctl, integrations.
 """
 
 from __future__ import annotations
@@ -91,7 +92,7 @@ def proxmox_exporter(settings: Mapping[str, Any]) -> dict | None:
     if settings.get("exporter_ca_bundle") and tls["verify_tls"]:
         tls["ca_bundle"] = settings["exporter_ca_bundle"]
     return {"scheme": scheme, "port": _number(settings.get("exporter_port"), DEFAULT_PORT, 1, 65535),
-            "auth": _auth(settings, "exporter_username", "exporter_password"), "verify": tls_verification(tls)}
+            "auth": basic_auth(settings, "exporter_username", "exporter_password"), "verify": tls_verification(tls)}
 
 
 def standalone_exporter(settings: Mapping[str, Any]) -> dict:
@@ -118,12 +119,12 @@ def standalone_exporter(settings: Mapping[str, Any]) -> dict:
                 keys.append(key)
     if len(keys) > MAX_TARGETS:
         raise ValueError("too many node_exporter targets")
-    return {"targets": keys, "auth": _auth(settings, "username", "password"), "verify": tls_verification(settings),
+    return {"targets": keys, "auth": basic_auth(settings, "username", "password"), "verify": tls_verification(settings),
             "interval": _number(settings.get("interval_seconds"), DEFAULT_INTERVAL_SECONDS,
                                 MIN_INTERVAL_SECONDS, MAX_INTERVAL_SECONDS, zero=True)}
 
 
-def _auth(settings: Mapping[str, Any], user_key: str, password_key: str) -> tuple[str, str] | None:
+def basic_auth(settings: Mapping[str, Any], user_key: str, password_key: str) -> tuple[str, str] | None:
     """Return a Basic auth pair when a username is set.
 
     Args:

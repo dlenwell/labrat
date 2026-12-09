@@ -4,6 +4,10 @@
 Everything comes from telemetry the collector already stored on Proxmox node
 observations (``proxmox_node``, ``proxmox_cluster``, ``proxmox_clients``)
 and from their logical network interfaces. Nothing here contacts Proxmox.
+Plain Linux machines read by node_exporter and smartctl_exporter targets
+come as one more source (``labrat/linux_machines.py``).
+
+Used by: app, linux_machines.
 """
 
 from datetime import datetime, timezone
@@ -15,6 +19,8 @@ from flask import Blueprint, jsonify
 from sqlalchemy import select
 
 from labrat.exporter_targets import attach as attach_sensors
+from labrat.linux_machines import source_view as linux_source_view
+from labrat.machine_health import node_view_health
 from labrat.auth.session import api_login_required, session_factory
 from labrat.coerce import json_object
 from labrat.discovery.models import (
@@ -239,7 +245,9 @@ def cluster() -> Any:
 
     Returns:
         Response: ``{"sources": [...]}``, one entry per enabled Proxmox source,
-            built from stored telemetry only.
+            then one for the plain Linux machines that exporter integrations
+            read (``kind`` tells them apart), built from stored telemetry
+            only. Every node carries its ``health`` verdict.
     """
     with session_factory()() as db:
         sources = list(db.scalars(select(DiscoverySource).where(
@@ -261,7 +269,13 @@ def cluster() -> Any:
             view = _source_view(source, hosts, interfaces, ports)
             for node in view["nodes"]:
                 node["sensors"] = sensors.get(node["id"], [])
+                node["health"] = node_view_health(node)
+            view["kind"] = "proxmox"
             views.append(view)
+        # Plain Linux machines read by exporters alone (linux_machines.py).
+        linux = linux_source_view(db)
+        if linux is not None:
+            views.append(linux)
     return jsonify(sources=views)
 
 

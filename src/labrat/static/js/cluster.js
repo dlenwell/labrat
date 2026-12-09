@@ -108,6 +108,10 @@
      * @param {object} source Source view.
      */
     function drawSummary(root, source) {
+        if (source.kind === "linux") {
+            window.LabratMachines.drawSummary(root, source, app.dataset.base);
+            return;
+        }
         const nodes = source.nodes;
         const online = nodes.filter((node) => node.status === "online");
         const guests = source.guests.filter((guest) => !guest.template);
@@ -672,6 +676,10 @@
      * @param {object} source Source view.
      */
     function drawCompute(root, source) {
+        if (source.kind === "linux") {
+            window.LabratMachines.drawNothing(root, "guests");
+            return;
+        }
         const guests = filteredGuests(source);
         const groups = new Map();
         const add = (key, label, sort, guest, note, nic = null) => {
@@ -1008,6 +1016,10 @@
      * @param {object} source Source view.
      */
     function drawNetworks(root, source) {
+        if (source.kind === "linux") {
+            window.LabratMachines.drawNothing(root, "bridges or VLANs");
+            return;
+        }
         if (state.networkStyle === "diagram") {
             drawNetworkDiagram(root, source);
             return;
@@ -1381,7 +1393,11 @@
             const drives = Shelves.clusterDrives(source);
             rows.push(panel("Every drive", [shelf({ chassis: drives.chassis }, { masonry: true, flat: true })],
                 { hue: "compute", aside: `${drives.health.subtitle} · by node and role` }));
-            rows.push(panel("Storage engines", [engineCards], { hue: "compute", aside: `${config.length} storage${config.length === 1 ? "" : "s"} configured` }),
+            // Plain Linux machines have filesystems where Proxmox has
+            // configured storages (machines.js).
+            rows.push(source.kind === "linux"
+                ? window.LabratMachines.filesystemsPanel(source)
+                : panel("Storage engines", [engineCards], { hue: "compute", aside: `${config.length} storage${config.length === 1 ? "" : "s"} configured` }),
                 row([
                     panel("Capacity by engine", [donut(tally(
                         merged, (pool) => engineName(pool.type), (pool) => pool.total
@@ -1676,8 +1692,12 @@
 
     const drawers = {
         summary: drawSummary, compute: drawCompute, networks: drawNetworks, storage: drawStorage,
+        // Every machine of every source at a glance (machines.js).
+        health: (root) => window.LabratMachines.drawHealth(root, data.sources, app.dataset.base),
         nodes: (root, source) => {
-            state.node = window.LabratNodes.draw(root, source, {
+            // Plain Linux machines draw the node screen from its parts (machines.js).
+            const screen = source.kind === "linux" ? window.LabratMachines.drawNode : window.LabratNodes.draw;
+            state.node = screen(root, source, {
                 node: state.node, tab: app.querySelector('[data-tab="nodes"]'),
                 // The gauge's sweep turns once per refresh, from this load.
                 refreshMs: LIVE_REFRESH_MS, loadedAt,
@@ -1736,9 +1756,20 @@
             computeButton.setAttribute(name, computeLabel);
         }
         computeButton.dataset.style = state.computeStyle;
+        // A node link from the Health tab may name another source's node.
+        if (data && state.view === "nodes" && state.node) {
+            const owner = data.sources.findIndex((item) => item.nodes.some((node) => node.remote_id === state.node));
+            if (owner >= 0 && owner !== sourceIndex) {
+                sourceIndex = owner;
+                for (const [index, button] of [...sourcePicker.children].entries()) {
+                    button.setAttribute("aria-pressed", String(index === sourceIndex));
+                }
+            }
+        }
+        sourcePicker.hidden = !data || data.sources.length < 2 || state.view === "health";
         const source = current();
         if (!source) {
-            summaryLine.textContent = data ? "No Proxmox connection" : "Loading…";
+            summaryLine.textContent = data ? "No Proxmox connection or Linux machines" : "Loading…";
             return;
         }
         const cluster = source.cluster || {};
@@ -1766,6 +1797,11 @@
         }
         if (state.view !== "storage" && state.view !== "nodes") {
             window.LabratViewFrame.placeSubtabs({ label: "Subtabs", items: [] });
+        }
+        if (state.view === "health") {
+            const machines = data.sources.flatMap((item) => item.nodes);
+            const counts = window.LabratMachines.verdictCounts(machines);
+            summaryLine.textContent = `${machines.length} machine${machines.length === 1 ? "" : "s"} · ${counts.ok} OK${counts.warning ? ` · ${counts.warning} warning` : ""}${counts.failing ? ` · ${counts.failing} failing` : ""}${counts.unknown ? ` · ${counts.unknown} no data` : ""}`;
         }
         drawers[state.view](root, source);
     }
@@ -1864,7 +1900,7 @@
     // is visible (the collector pulls node and guest state about every 20 s
     // between scans), and at once on returning to a tab left longer than
     // that, so a scrub or resilver's progress moves without a page reload.
-    const LIVE_VIEWS = ["nodes", "storage"];
+    const LIVE_VIEWS = ["nodes", "storage", "health"];
     let reloading = false;
     const liveReload = async () => {
         if (!LIVE_VIEWS.includes(state.view)

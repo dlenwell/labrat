@@ -1,0 +1,40 @@
+# Invented: a hard disk that failed its SMART check and an NVMe drive near the end of its life, in smartctl_exporter 0.15 shapes.
+smartctl_device{ata_additional_product_id="unknown",ata_version="ACS-3",device="sda",firmware_version="0001",form_factor="3.5 inches",interface="sat",model_family="Example Spinners",model_name="EXAMPLE HDD 4TB",protocol="ATA",sata_version="SATA 3.1",scsi_product="",scsi_revision="",scsi_vendor="",scsi_version="",serial_number=""} 1
+smartctl_device{ata_additional_product_id="unknown",ata_version="",device="nvme0",firmware_version="1.0",form_factor="",interface="nvme",model_family="unknown",model_name="EXAMPLE NVME 1TB",protocol="NVMe",sata_version="",scsi_product="",scsi_revision="",scsi_vendor="",scsi_version="",serial_number=""} 1
+smartctl_device_capacity_bytes{device="sda"} 4.000787030016e+12
+smartctl_device_capacity_bytes{device="nvme0"} 1.000204886016e+12
+smartctl_device_rotation_rate{device="sda"} 5400
+smartctl_device_smart_status{device="sda"} 0
+smartctl_device_smart_status{device="nvme0"} 1
+smartctl_device_smartctl_exit_status{device="sda"} 216
+smartctl_device_smartctl_exit_status{device="nvme0"} 0
+smartctl_device_temperature{device="sda",temperature_type="current"} 52
+smartctl_device_temperature{device="nvme0",temperature_type="current"} 71
+smartctl_device_temperature{device="nvme0",temperature_type="op_limit_max"} 80
+smartctl_device_temperature{device="nvme0",temperature_type="critical_limit_max"} 85
+smartctl_device_power_on_seconds{device="sda"} 1.8e+08
+smartctl_device_power_on_seconds{device="nvme0"} 9.0e+07
+smartctl_device_power_cycle_count{device="sda"} 310
+smartctl_device_power_cycle_count{device="nvme0"} 1500
+smartctl_device_percentage_used{device="nvme0"} 85
+smartctl_device_available_spare{device="nvme0"} 5
+smartctl_device_available_spare_threshold{device="nvme0"} 10
+smartctl_device_critical_warning{device="nvme0"} 1
+smartctl_device_media_errors{device="nvme0"} 2
+smartctl_device_num_err_log_entries{device="nvme0"} 14
+smartctl_device_bytes_written{device="nvme0"} 1.2e+15
+smartctl_device_bytes_read{device="nvme0"} 2.0e+15
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="raw",device="sda"} 4.294967299e+09
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="thresh",device="sda"} 10
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="value",device="sda"} 5
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="worst",device="sda"} 5
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="raw",device="sda"} 8
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="198",attribute_name="Offline_Uncorrectable",attribute_value_type="raw",device="sda"} 1
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="raw",device="sda"} 12
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="190",attribute_name="Airflow_Temperature_Cel",attribute_value_type="value",device="sda"} 48
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="190",attribute_name="Airflow_Temperature_Cel",attribute_value_type="thresh",device="sda"} 50
+smartctl_device_error_log_count{device="sda",error_log_type="summary"} 3
+smartctl_devices 2
+smartctl_version{build_info="(local build)",json_format_version="1.0",smartctl_version="7.5",svn_revision="5714"} 1

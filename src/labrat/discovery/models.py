@@ -16,10 +16,10 @@ collector.access_collection, collector.client_links, collector.clients,
 collector.exporter_collection, collector.identity, collector.links,
 collector.nut_wired, collector.proxmox_clients, collector.proxmox_cluster,
 collector.proxmox_live, collector.runner, collector.sightings,
-collector.sources, collector.store, collector.unifi_network,
-collector.wireless_clients, discovery.observation_ignores,
-discovery_settings, exporter_targets, integrations, pages.private,
-pages.status.
+collector.smartctl, collector.sources, collector.store,
+collector.unifi_network, collector.wireless_clients,
+discovery.observation_ignores, discovery_settings, exporter_targets,
+integrations, linux_machines, pages.private, pages.status.
 """
 
 from datetime import datetime

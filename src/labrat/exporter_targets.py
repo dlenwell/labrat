@@ -24,7 +24,7 @@ Unmatched, ambiguous, and duplicate targets attach nothing and raise nothing;
 Settings lists them with the reason (``target_report``). See
 ``planning/specs/node-exporter.md``.
 
-Used by: api.cluster, api.topology, integrations.
+Used by: api.cluster, api.topology, integrations, linux_machines.
 """
 
 from __future__ import annotations
@@ -160,8 +160,8 @@ def attach(db: Session, nodes: dict[str, dict], node_by_observation: dict[int, s
         not getattr(sources.get(row.source_id), "enabled", False), row.target_key, row.source_id))
     for row in rows:
         source = sources.get(row.source_id)
-        if source is None:
-            continue
+        if source is None or source.kind != "node_exporter":
+            continue  # smartctl_exporter targets carry no identity (linux_machines.py pairs them by host).
         state = json_object(row.state_json)
         node_id, reason = _match(state.get("identity") or {}, macs, names)
         if node_id is not None and (node_id in covered or node_id in claimed):

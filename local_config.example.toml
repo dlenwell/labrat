@@ -76,5 +76,35 @@ secure_cookies = false
 # # The collector must share a network segment with the MikroTiks.
 # listen_seconds = 65
 #
+# Optional: plain Linux machines read by Prometheus exporters, no discovery
+# source needed (Settings, Integrations writes the same sections). All three
+# pair by host; all accept username/password (Basic auth, sent to every URL),
+# verify_tls, and ca_bundle.
+# [integrations.node_exporter.lab]
+# display_name = "Lab machines"
+# targets = ["http://192.0.2.10:9100", "http://192.0.2.20:9100"]
+# username = "labrat"
+# password = "exporter-password"
+# interval_seconds = 20  # 10..300; 0 reads only during full scans.
+# verify_tls = true
+#
+# [integrations.smartctl_exporter.lab]
+# display_name = "Lab drives"
+# targets = ["http://192.0.2.10:9633", "http://192.0.2.20:9633"]
+# username = "labrat"
+# password = "exporter-password"
+# interval_seconds = 300  # 60..3600; 0 reads at every full scan.
+# verify_tls = true
+#
+# NVIDIA graphics cards (they report nothing through hwmon), from
+# utkuozdemir/nvidia_gpu_exporter; pairs by host like smartctl_exporter.
+# [integrations.nvidia_gpu_exporter.lab]
+# display_name = "Lab GPUs"
+# targets = ["http://192.0.2.20:9835"]
+# username = "labrat"
+# password = "exporter-password"
+# interval_seconds = 60  # 30..3600; 0 reads at every full scan.
+# verify_tls = true
+#
 # Run once: python -m labrat.collector --once
 # Inspect results: python -m labrat.collector --list

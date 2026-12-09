@@ -1,0 +1,64 @@
+# Cut from a smartctl_exporter 0.15.0 page (smartctl 7.5); serial numbers blanked.
+# HELP smartctl_device Device info
+# TYPE smartctl_device gauge
+smartctl_device{ata_additional_product_id="unknown",ata_version="",device="nvme0",firmware_version="EX05",form_factor="",interface="nvme",model_family="unknown",model_name="EXAMPLE NVME 500GB",protocol="NVMe",sata_version="",scsi_product="",scsi_revision="",scsi_vendor="",scsi_version="",serial_number=""} 1
+# HELP smartctl_device_available_spare Normalized percentage (0 to 100%) of the remaining spare capacity available
+# TYPE smartctl_device_available_spare counter
+smartctl_device_available_spare{device="nvme0"} 100
+# HELP smartctl_device_available_spare_threshold When the Available Spare falls below the threshold indicated in this field, an asynchronous event completion may occur. The value is indicated as a normalized percentage (0 to 100%)
+# TYPE smartctl_device_available_spare_threshold counter
+smartctl_device_available_spare_threshold{device="nvme0"} 10
+# HELP smartctl_device_block_size Device block size
+# TYPE smartctl_device_block_size gauge
+smartctl_device_block_size{blocks_type="logical",device="nvme0"} 512
+smartctl_device_block_size{blocks_type="physical",device="nvme0"} 0
+# HELP smartctl_device_bytes_read 
+# TYPE smartctl_device_bytes_read counter
+smartctl_device_bytes_read{device="nvme0"} 9.340218368e+12
+# HELP smartctl_device_bytes_written 
+# TYPE smartctl_device_bytes_written counter
+smartctl_device_bytes_written{device="nvme0"} 4.334788608e+12
+# HELP smartctl_device_capacity_blocks Device capacity in blocks
+# TYPE smartctl_device_capacity_blocks gauge
+smartctl_device_capacity_blocks{device="nvme0"} 9.76773168e+08
+# HELP smartctl_device_capacity_bytes Device capacity in bytes
+# TYPE smartctl_device_capacity_bytes gauge
+smartctl_device_capacity_bytes{device="nvme0"} 5.00107862016e+11
+# HELP smartctl_device_critical_warning This field indicates critical warnings for the state of the controller
+# TYPE smartctl_device_critical_warning counter
+smartctl_device_critical_warning{device="nvme0"} 0
+# HELP smartctl_device_media_errors Contains the number of occurrences where the controller detected an unrecovered data integrity error. Errors such as uncorrectable ECC, CRC checksum failure, or LBA tag mismatch are included in this field
+# TYPE smartctl_device_media_errors counter
+smartctl_device_media_errors{device="nvme0"} 0
+# HELP smartctl_device_num_err_log_entries Contains the number of Error Information log entries over the life of the controller
+# TYPE smartctl_device_num_err_log_entries counter
+smartctl_device_num_err_log_entries{device="nvme0"} 2
+# HELP smartctl_device_percentage_used Device write percentage used
+# TYPE smartctl_device_percentage_used counter
+smartctl_device_percentage_used{device="nvme0"} 0
+# HELP smartctl_device_power_cycle_count Device power cycle count
+# TYPE smartctl_device_power_cycle_count counter
+smartctl_device_power_cycle_count{device="nvme0"} 879
+# HELP smartctl_device_power_on_seconds Device power on seconds
+# TYPE smartctl_device_power_on_seconds counter
+smartctl_device_power_on_seconds{device="nvme0"} 1.42632e+07
+# HELP smartctl_device_smart_status General smart status
+# TYPE smartctl_device_smart_status gauge
+smartctl_device_smart_status{device="nvme0"} 1
+# HELP smartctl_device_smartctl_exit_status Exit status of smartctl on device
+# TYPE smartctl_device_smartctl_exit_status gauge
+smartctl_device_smartctl_exit_status{device="nvme0"} 0
+# HELP smartctl_device_temperature Device temperature celsius
+# TYPE smartctl_device_temperature gauge
+smartctl_device_temperature{device="nvme0",temperature_type="critical_limit_max"} 84
+smartctl_device_temperature{device="nvme0",temperature_type="current"} 46
+smartctl_device_temperature{device="nvme0",temperature_type="op_limit_max"} 83
+# HELP smartctl_devices Number of devices configured or dynamically discovered
+# TYPE smartctl_devices gauge
+smartctl_devices 1
+# HELP smartctl_exporter_build_info A metric with a constant '1' value labeled by version, revision, branch, goversion from which smartctl_exporter was built, and the goos and goarch for the build.
+# TYPE smartctl_exporter_build_info gauge
+smartctl_exporter_build_info{branch="HEAD",goarch="amd64",goos="linux",goversion="go1.27.1",revision="110b8cd0a97524bcc9f5f3ac8f4ebbfeba02fdd8",tags="unknown",version="0.15.0"} 1
+# HELP smartctl_version smartctl version
+# TYPE smartctl_version gauge
+smartctl_version{build_info="(local build)",json_format_version="1.0",smartctl_version="7.5",svn_revision="5714"} 1

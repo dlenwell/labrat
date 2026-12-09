@@ -375,7 +375,7 @@ def topology(device: str | None = None) -> ResponseReturnValue:
     return render_template("private/topology.html", open_device=_device_node_id(device))
 
 
-CLUSTER_VIEWS = ("summary", "compute", "networks", "storage", "nodes")
+CLUSTER_VIEWS = ("summary", "health", "compute", "networks", "storage", "nodes")
 
 
 @private_bp.get("/cluster")
@@ -383,7 +383,7 @@ CLUSTER_VIEWS = ("summary", "compute", "networks", "storage", "nodes")
 @private_bp.get("/cluster/<view>/<node>")
 @login_required
 def cluster(view: str = "summary", node: str | None = None) -> ResponseReturnValue:
-    """Render the Proxmox cluster view: Summary, Compute, Networks, Storage, Nodes.
+    """Render the cluster view: Summary, Health, Compute, Networks, Storage, Nodes.
 
     Each tab has its own address so it can be linked and reloaded; the page
     switches between them in place (``cluster.js``) from one API read.

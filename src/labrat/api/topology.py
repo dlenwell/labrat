@@ -10,7 +10,7 @@ canonical cable records. Writes live beside it: places in
 ``api.locations``, equipment in ``api.rack_devices``, and owner decisions
 about observations in ``api.observation_actions``.
 
-Used by: api.clients, api.cluster, app, exporter_targets.
+Used by: api.clients, api.cluster, app, exporter_targets, linux_machines.
 """
 
 from datetime import datetime, timezone

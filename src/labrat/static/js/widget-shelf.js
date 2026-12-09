@@ -17,7 +17,7 @@
  * `issues` (`{tone: alarm|warn|info, text}`; notes never colour a bay),
  * `verdict`, `state`, `down`, `m2` (drawn as an M.2 board), `pools`
  * (`{slot, name}`: the colour stripe), `gauges` (`{kind: "fill"|"dial"}`
- * specs, left to right), `activity` (`{level: idle|light|busy, source}`;
+ * specs, left to right), `activity` (`{level: idle|light|busy, source}`, plus `busy`, `read_bps`, `write_bps` when real;
  * the lamp is simulated and says so), and `tip` (lines).
  */
 (() => {
@@ -53,13 +53,30 @@
     function activityLamp(activity, dark) {
         const level = (activity && BLINK[activity.level]) ? activity.level : "idle";
         const led = el("span", { class: `shelf-led shelf-led-activity${dark ? " is-dark" : ` is-${level}`}`, "aria-hidden": "true" });
+        const real = Boolean(activity) && typeof activity.busy === "number";
         if (!dark) {
             const [low, high] = BLINK[level];
-            led.style.animationDuration = `${(low + Math.random() * (high - low)).toFixed(2)}s`;
+            led.style.animationDuration = `${(real ? blinkSeconds(activity.busy) : low + Math.random() * (high - low)).toFixed(2)}s`;
             led.style.animationDelay = `${(-Math.random() * high).toFixed(2)}s`;
         }
-        tip(led, ["Activity (simulated)", `Nothing reports per-drive I/O; this lamp blinks at a rate set by ${(activity && activity.source) || "nothing"}.`]);
+        tip(led, real
+            ? ["Activity", `${Math.round(activity.busy * 100)}% busy · ${W.bytes(activity.read_bps || 0)}/s read · ${W.bytes(activity.write_bps || 0)}/s written`,
+                `From ${activity.source}.`]
+            : ["Activity (simulated)", `Nothing reports per-drive I/O; this lamp blinks at a rate set by ${(activity && activity.source) || "nothing"}.`]);
         return led;
+    }
+
+    /**
+     * Seconds per blink for a real busy share: slow when idle, quicker as
+     * the drive works (about 2.5 s at 1 %, 0.35 s from 50 %).
+     * @param {number} busy 0..1.
+     * @returns {number} Seconds.
+     */
+    function blinkSeconds(busy) {
+        if (busy < 0.001) {
+            return BLINK.idle[1];
+        }
+        return Math.min(BLINK.idle[0], Math.max(BLINK.busy[0], 0.25 / Math.sqrt(busy)));
     }
 
     /**
@@ -461,7 +478,7 @@
         ) : el("div", { class: "shelf-pool is-bare" }, [stack]);
     }
 
-    Object.assign(W, { shelf, shelfHealth, scanProgress, bayStrip, shelfInternals: { bayLayout, worst, readoutCount } });
+    Object.assign(W, { shelf, shelfHealth, scanProgress, bayStrip, shelfInternals: { bayLayout, worst, readoutCount, blinkSeconds } });
     W.WIDGETS.shelf = (data, options) => shelf(data, options);
     W.WIDGETS.bayStrip = (data) => bayStrip(data || []);
 })();

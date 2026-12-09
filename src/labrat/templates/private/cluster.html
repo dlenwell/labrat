@@ -12,12 +12,15 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cluster.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/nodes.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/console.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/machines.css') }}">
 {% endblock %}
 {% block content %}
 {#
   The Proxmox cluster view (planning/specs/proxmox-cluster-view.md). One
-  frame with four tabs; cluster.js reads /api/v1/cluster once and draws the
-  tab named in data-view, switching tabs in place.
+  frame with its tabs; cluster.js reads /api/v1/cluster once and draws the
+  tab named in data-view, switching tabs in place. Plain Linux machines read
+  by exporters come as one more source, and the Health tab shows every
+  machine at a glance (machines.js).
 #}
 <section id="cluster-app" class="cluster-page" data-view="{{ view }}" data-node="{{ node }}"
   data-api="{{ url_for('cluster_api.cluster') }}" data-base="{{ url_for('private.cluster') }}">
@@ -79,7 +82,7 @@
           </button>
         {% endcall %}
         <nav class="room-view-switch" aria-label="Cluster views">
-          {% for key, long, short in [('summary', 'Summary', 'Summary'), ('compute', 'Compute', 'Compute'), ('networks', 'Networks', 'Nets'), ('storage', 'Storage', 'Storage'), ('nodes', 'Nodes', 'Nodes')] %}
+          {% for key, long, short in [('summary', 'Summary', 'Summary'), ('health', 'Health', 'Health'), ('compute', 'Compute', 'Compute'), ('networks', 'Networks', 'Nets'), ('storage', 'Storage', 'Storage'), ('nodes', 'Nodes', 'Nodes')] %}
           <a class="room-view-tab" data-tab="{{ key }}" href="{{ url_for('private.cluster', view=key) if key != 'summary' else url_for('private.cluster') }}"{% if view == key %} aria-current="page"{% endif %}><span class="view-tab-long">{{ long }}</span><span class="view-tab-short">{{ short }}</span></a>
           {% endfor %}
         </nav>
@@ -101,6 +104,7 @@
 <script src="{{ url_for('static', filename='js/cluster-model.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/sensors.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/nodes.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/machines.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/shelf-model.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/cluster.js') }}" defer></script>
 {% endblock %}

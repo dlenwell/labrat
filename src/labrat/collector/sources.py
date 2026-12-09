@@ -11,7 +11,8 @@ is an intentional operator decision.
 
 Used by: api.clients, collector.__main__, collector.access_collection,
 collector.exporter_collection, collector.proxmox_live, collector.runner,
-discovery_settings, instance_transfer, integrations, pages.status.
+collector.smartctl, discovery_settings, instance_transfer, integrations,
+pages.status.
 """
 
 from collections.abc import Mapping
