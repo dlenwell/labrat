@@ -10,9 +10,10 @@
  * cluster-model.js first.
  *
  * Tones (owner): green fine, amber plan a replacement or act, red
- * failing; notes never colour a bay. Activity lamps are simulated:
- * their rate follows a real reading (a node's I/O pressure, Ceph's
- * client throughput).
+ * failing; notes never colour a bay. A Linux machine's drive lamps follow
+ * each drive's own busy share (node_exporter's diskstats counters between
+ * two reads); elsewhere they are simulated, their rate following a real
+ * reading (a node's I/O pressure, Ceph's client throughput).
  */
 (() => {
     "use strict";
@@ -133,6 +134,15 @@
      * @returns {{level: string, source: string}} Level and its source.
      */
     function nodeBusyness(node) {
+        const io = node.disk_io;
+        if (io && typeof io.busy === "number") {
+            // A Linux machine's real disk I/O (labrat/linux_machines.py).
+            return {
+                level: ioLevel(io.busy), busy: io.busy, read_bps: io.read_bps, write_bps: io.write_bps,
+                source: `the machine's disks (busiest ${percent(io.busy)}, ${bytes(io.read_bps)}/s read, ${bytes(io.write_bps)}/s written)`,
+                total: (io.read_bps || 0) + (io.write_bps || 0),
+            };
+        }
         const last = (node.history || []).slice(-1)[0] || {};
         const psi = typeof last.psi_io === "number" ? last.psi_io : null;
         const wait = typeof last.iowait === "number" ? last.iowait : null;
@@ -146,6 +156,43 @@
                 ? `the node's I/O wait (${percent(wait)})`
                 : "nothing (no I/O reading)"
         };
+    }
+
+    /**
+     * A busy share as a lamp level.
+     * @param {number} busy 0..1.
+     * @returns {"idle"|"light"|"busy"} Level.
+     */
+    function ioLevel(busy) {
+        return busy >= 0.2 ? "busy" : busy >= 0.01 ? "light" : "idle";
+    }
+
+    /**
+     * A drive's own activity when its machine reports it (`disk.io`: busy
+     * share and rates from the kernel's counters between the last two
+     * reads), else the node-wide reading.
+     * @param {object|null} disk Drive record.
+     * @param {object} fallback The node's busyness.
+     * @returns {object} Activity for the bay's lamp.
+     */
+    function diskActivity(disk, fallback) {
+        const io = disk && disk.io;
+        if (!io || typeof io.busy !== "number") {
+            return fallback;
+        }
+        return {
+            level: ioLevel(io.busy), busy: io.busy, read_bps: io.read_bps || 0, write_bps: io.write_bps || 0,
+            source: "the kernel's disk counters between the last two reads",
+        };
+    }
+
+    /**
+     * A chassis header's I/O text: the real total when known.
+     * @param {object} busy Node busyness.
+     * @returns {string} Such as "I/O idle" or "I/O light · 3.1 MiB/s".
+     */
+    function ioAside(busy) {
+        return typeof busy.total === "number" ? `I/O ${busy.level} · ${bytes(busy.total)}/s` : `I/O ${busy.level}`;
     }
 
     /**
@@ -253,21 +300,23 @@
 
     /**
      * The last scrub or resilver, from ZFS's scan line, short.
-     * @param {string|null} scan Such as "scrub repaired 0B in 13:44:07 with 0 errors on Sun Nov  8 14:08:09 2026".
+     * @param {string|null} scan Such as "scrub repaired 0B in 13:44:07 with 0 errors on Sun Nov  8 14:08:09 2026"
+     *     (the zfs textfile's pools leave out "in ...").
+     * @param {string|null} [end] When it ended (ISO), when known exactly.
      * @returns {{text: string, tone: "on"|"warn"|"off"}} Summary.
      */
-    function scrub(scan) {
+    function scrub(scan, end = null) {
         if (!scan) {
             return { text: "No scrub on record", tone: "off" };
         }
-        const match = /^(scrub|resilver)\w* repaired (\S+) in (\S+) with (\d+) errors on (.+)$/.exec(scan.trim());
+        const match = /^(scrub|resilver)\w* repaired (\S+)(?: in (\S+))? with (\d+) errors on (.+)$/.exec(scan.trim());
         if (!match) {
             return { text: scan, tone: /in progress/.test(scan) ? "warn" : "off" };
         }
-        const when = Date.parse(match[5].replace(/\s+/g, " "));
+        const when = Date.parse(end || match[5].replace(/\s+/g, " "));
         const errors = Number(match[4]);
         return {
-            text: `${match[1] === "scrub" ? "Scrub" : "Resilver"} ${Number.isNaN(when) ? match[5] : ago(new Date(when).toISOString())}: ${match[2]} repaired, ${errors} error${errors === 1 ? "" : "s"}, took ${match[3]}`,
+            text: `${match[1] === "scrub" ? "Scrub" : "Resilver"} ${Number.isNaN(when) ? match[5] : ago(new Date(when).toISOString())}: ${match[2]} repaired, ${errors} error${errors === 1 ? "" : "s"}${match[3] ? `, took ${match[3]}` : ""}`,
             tone: errors ? "warn" : "on",
         };
     }
@@ -358,7 +407,7 @@
                 `${pool.name}'s allocation (ZFS does not report each drive's fill)`
             )],
             lines: [sizeLine(disk), [tempCell(disk), powerOn(disk && disk.smart && disk.smart.power_on_hours)]],
-            activity: busy,
+            activity: diskActivity(disk, busy),
             tip: [
                 `${label} · ${disk ? `${disk.model || "Drive"} (${disk.path})` : vdev.name}`,
                 disk ? `${bytes(disk.size)} ${disk.type || ""}${disk.rpm ? `, ${disk.rpm} rpm` : ""} · serial ${disk.serial || "—"}` : "No SMART record matched this device.",
@@ -393,7 +442,7 @@
         const health = pool.state || pool.health || "UNKNOWN";
         const fraction = pool.size ? pool.alloc / pool.size : 0;
         const running = scanProgress(pool.scan, node.sampled_at);
-        const last = scrub(pool.scan);
+        const last = scrub(pool.scan, pool.scan_end);
         const named = [...groups.keys()].filter((group) => group !== pool.name);
         const count = [...groups.values()].reduce((total, list) => total + list.length, 0);
         return {
@@ -418,7 +467,7 @@
                 found, note: pool.status,
             },
             chassis: [{
-                name: `${node.name} · ${pool.name}`, aside: `I/O ${busy.level}`,
+                name: `${node.name} · ${pool.name}`, aside: ioAside(busy),
                 groups: [...groups.entries()].map(([name, bays]) => ({ name, bays }))
             }],
         };
@@ -701,7 +750,7 @@
             const named = (bay, disk) => found.push(...bay.issues.map((item) => ({ tone: item.tone, text: `${node.name} ${disk ? disk.path.replace("/dev/", "") : bay.device}: ${item.text}` })));
             const plain = (disk, role, gauges, pools) => ({
                 label: disk.path.replace("/dev/", ""), device: role, issues: diskIssues(disk), pools,
-                m2: disk.type === "nvme", gauges, activity: busy,
+                m2: disk.type === "nvme", gauges, activity: diskActivity(disk, busy),
                 lines: [sizeLine(disk), [tempCell(disk), powerOn(disk.smart && disk.smart.power_on_hours)]],
                 tip: [`${node.name} ${disk.path} · ${disk.model || "Drive"}`, `${bytes(disk.size)} ${disk.type || ""}${disk.rpm ? `, ${disk.rpm} rpm` : ""} · serial ${disk.serial || "—"}`,
                     `Role: ${role}${disk.used ? ` (${disk.used})` : ""}`, smartTip(disk)],
@@ -775,7 +824,7 @@
                     hottest = { temp, where: `${node.name} ${disk.path.replace("/dev/", "")}` };
                 }
             }
-            return { name: node.name, aside: `I/O ${busy.level}`, groups };
+            return { name: node.name, aside: ioAside(busy), groups };
         });
         const total = counts.boot + counts.zfs + counts.ceph + counts.other;
         const tone = found.some((item) => item.tone === "alarm")
@@ -835,6 +884,6 @@
     window.LabratShelfModel = Object.freeze({
         zfsShelf, cephPoolShelf, cephClusterShelf, clusterDrives, drivesByNode, chassisByNode,
         // For tests and other models.
-        members, scrub, scanProgress, osdIssues, osdDisks, osdLatency, latencySpec, fillSpec, storageSlots,
+        members, scrub, scanProgress, diskActivity, nodeBusyness, osdIssues, osdDisks, osdLatency, latencySpec, fillSpec, storageSlots,
     });
 })();

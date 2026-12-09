@@ -5,19 +5,22 @@
 """Publish a LabRat release to a public repository without the private history.
 
 The private repository keeps its full history. The public repository gets
-one commit per release: a snapshot of the private release branch, merged
-into the public ``main`` so changes contributors made in public are kept.
+one commit per release, holding exactly a snapshot of the private release
+branch, plus the pull requests contributors made and the maintainer
+merged there. Those are brought back into the private repository with
+``import`` before any release, so a release never drops them.
 
 Public repository layout:
 
 - ``release-snapshots``: one commit per release holding exactly the
   exported tree; each one's parent is the previous release's snapshot.
-  It is the merge base that lets a release keep public changes.
-- ``main``: what people clone. Each release merges the new snapshot into
-  it; a conflict stops the script for the owner to resolve. On the first
-  release, a starter commit the host made (a placeholder README) is
-  overwritten where the release has the same file.
-- ``v<version>``: an annotated tag on that release's merge.
+- ``main``: what people clone. Each release adds a release commit whose
+  tree is the new snapshot's and whose parents are ``main``'s previous
+  head and the snapshot, so ``main`` moves forward and keeps every merged
+  pull request in its history. On the first release, a starter commit the
+  host made (a placeholder README) is merged and overwritten where the
+  release has the same file.
+- ``v<version>``: an annotated tag on that release commit.
 
 The snapshot is ``git archive`` of the release branch, so files marked
 ``export-ignore`` in ``.gitattributes`` are left out. Before anything is
@@ -25,30 +28,43 @@ written to the public repository, the snapshot must pass three checks: no
 private files (local configuration, credentials, ``data/``, databases), no
 line matching a pattern in the ignored denylist
 (``data/publish-denylist.txt``, one regular expression per line), and the
-validation gate run on the snapshot itself.
+validation gate run on the snapshot itself. Every commit on public
+``main``'s first-parent line since the last release must also have a
+private counterpart in the release branch (an imported pull request, found
+through the ``refs/notes/public`` notes ``import`` writes), or the release
+is refused.
 
-After a release is committed, the version rolls forward: a new private
-branch ``version/<next>``, cut from the released commit, bumps every
-version string (``pyproject.toml`` and ``labrat.__version__``) by the
-``--bump`` part (patch by default: 0.5.1, then 0.5.2). It is built in a temporary worktree,
-so the current checkout is untouched; push it and merge it like any other
-branch. ``bump`` does that step on its own.
+``export`` stages the release in the public clone and writes a release
+record (``.git/labrat-release-<version>.json``) pinning the private commit
+it exported and every public ref before and after staging. After the push,
+``finalize`` checks the remote holds exactly the staged release, tags the
+pinned private commit ``v<version>`` (where ``scripts/changelog.py`` starts
+the next release's notes), and cuts ``version/<next>`` from it with every
+version string bumped (patch by default), in a temporary worktree.
+``export --push`` pushes atomically and finalizes on success; a refused
+push is undone with ``discard``, which only touches the staged attempt.
+When the snapshot has a ``CHANGELOG.md``, it must have a ``## <version>``
+entry.
 
-The released private commit is tagged ``v<version>`` too (locally; push
-it with the command printed), which is where ``scripts/changelog.py``
-starts the next release's notes. When the snapshot has a
-``CHANGELOG.md``, it must have a ``## <version>`` entry.
-
-Nothing is pushed unless ``--push`` is given (and it never pushes the
-private bump branch). Usage::
+``import --pr <n>`` brings a pull request merged on GitHub back as a
+private ``contrib/`` branch: the contributor's own commits applied
+unchanged onto the private counterpart of where their branch left
+``main``, merged with GitHub's merge message, checked file by file against
+GitHub's merge, and noted. ``--check`` rehearses it before the GitHub
+merge. Usage::
 
     # Preview: build and check the snapshot, change nothing.
     .venv/bin/python scripts/publish.py export --public ../labrat-public --dry-run
-    # Commit and merge the release locally, then review it.
-    .venv/bin/python scripts/publish.py export --public ../labrat-public
-    # Contributions made in public since the last release, as patches.
-    .venv/bin/python scripts/publish.py import --public ../labrat-public --out /tmp/public-patches
-    # Only roll the version forward (after finishing a conflicted release).
+    # Stage the release, push it, and finish the private side in one go.
+    .venv/bin/python scripts/publish.py export --public ../labrat-public --push
+    # After a manual push instead, finish the private side.
+    .venv/bin/python scripts/publish.py finalize --public ../labrat-public --version 0.5.7
+    # Undo a staged release whose push was refused.
+    .venv/bin/python scripts/publish.py discard --public ../labrat-public --version 0.5.7
+    # Before merging pull request 19 on GitHub, then after.
+    .venv/bin/python scripts/publish.py import --public ../labrat-public --pr 19 --check
+    .venv/bin/python scripts/publish.py import --public ../labrat-public --pr 19 --name linux-health
+    # Only roll the version forward.
     .venv/bin/python scripts/publish.py bump --part patch
 """
 
@@ -57,6 +73,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -65,11 +82,17 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
+import urllib.request
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT_BRANCH = "release-snapshots"
 PUBLIC_BRANCH = "main"
 DEFAULT_DENYLIST = ROOT / "data" / "publish-denylist.txt"
+#: Notes ``import`` writes on private commits: ``public: <public commit>``.
+NOTES_REF = "refs/notes/public"
+GITHUB_API = "https://api.github.com"
 #: Every file that carries the version, with the pattern whose group is it.
 VERSION_FILES = {
     "pyproject.toml": re.compile(r'^version = "([^"]+)"$', re.M),
@@ -437,13 +460,149 @@ def check_public(public, tag):
             git(public, "branch", "--quiet", branch, remote)
 
 
-def commit_snapshot(public, snapshot, version):
-    """Commit the snapshot on the snapshot branch and merge it into main.
+def ref_value(repo, ref):
+    """Read a ref's value without peeling it, or None when it doesn't exist.
 
-    On the first release into a repository the host created with a starter
-    commit (unrelated history), the snapshot's version of any file both
-    have replaces the starter's; files only the starter has are kept and
-    listed. Later releases merge normally and stop on a conflict.
+    Args:
+        repo: The repository's working directory.
+        ref: A full ref name, such as ``refs/tags/v0.5.7``.
+
+    Returns:
+        str | None: The object name (a tag object for an annotated tag).
+    """
+    result = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", ref],
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def is_ancestor(repo, older, newer):
+    """Say whether one commit is an ancestor of (or the same as) another.
+
+    Args:
+        repo: The repository's working directory.
+        older: The possible ancestor.
+        newer: The descendant.
+
+    Returns:
+        bool: True when ``older`` is reachable from ``newer``.
+    """
+    return subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+                          capture_output=True).returncode == 0
+
+
+def parents_of(repo, commit):
+    """List a commit's parents.
+
+    Args:
+        repo: The repository's working directory.
+        commit: The commit.
+
+    Returns:
+        list[str]: Parent commit names, first parent first.
+    """
+    return git_text(repo, "rev-list", "--parents", "-n", "1", commit).split()[1:]
+
+
+def public_notes(source):
+    """Map public commits to the private commits whose notes name them.
+
+    ``import`` notes every private commit it makes with ``public: <sha>``
+    under :data:`NOTES_REF`.
+
+    Args:
+        source: The private repository.
+
+    Returns:
+        dict[str, list[str]]: Public commit name to private commit names.
+    """
+    found = {}
+    if ref_value(source, NOTES_REF) is None:
+        return found
+    for line in git_text(source, "notes", f"--ref={NOTES_REF}", "list").splitlines():
+        blob, private = line.split()
+        match = re.search(r"^public: ([0-9a-f]{40})$", git_text(source, "cat-file", "-p", blob), re.M)
+        if match:
+            found.setdefault(match.group(1), []).append(private)
+    return found
+
+
+def counterpart(public, source, commit, notes):
+    """Find a public commit's private counterpart; never guess one.
+
+    A public release commit maps to the private tag of the same name, and
+    any other public commit to the private commit whose note names it.
+
+    Args:
+        public: The public repository.
+        source: The private repository.
+        commit: The public commit's full name.
+        notes: :func:`public_notes` of the private repository.
+
+    Returns:
+        str | None: The private commit, or None when there is none.
+    """
+    for tag in git_text(public, "tag", "--points-at", commit, "--list", "v*").split():
+        private = ref_value(source, f"refs/tags/{tag}^{{commit}}")
+        if private:
+            return private
+    found = notes.get(commit) or []
+    return found[0] if found else None
+
+
+def last_release_commit(public):
+    """Find the newest release commit on public ``main``'s first-parent line.
+
+    Args:
+        public: The public repository.
+
+    Returns:
+        str | None: Its full name, or None before the first release.
+    """
+    try:
+        tag = git_text(public, "describe", "--tags", "--abbrev=0", "--match", "v*", "--first-parent",
+                       PUBLIC_BRANCH)
+    except PublishError:
+        return None
+    return git_text(public, "rev-parse", f"{tag}^{{commit}}")
+
+
+def uncovered_public_commits(public, source, ref):
+    """List public ``main`` commits since the last release the release lacks.
+
+    Every commit on ``main``'s first-parent line since the last release
+    commit needs a private counterpart reachable from the release branch:
+    otherwise the release, whose tree is the private snapshot, would
+    silently undo it.
+
+    Args:
+        public: The public repository.
+        source: The private repository.
+        ref: The private release branch (or commit) being exported.
+
+    Returns:
+        list[str]: The uncovered public commits, oldest first.
+    """
+    last = last_release_commit(public)
+    if last is None:
+        return []
+    notes = public_notes(source)
+    gaps = []
+    for commit in git_text(public, "rev-list", "--reverse", "--first-parent", f"{last}..{PUBLIC_BRANCH}").split():
+        private = counterpart(public, source, commit, notes)
+        if private is None or not is_ancestor(source, private, ref):
+            gaps.append(commit)
+    return gaps
+
+
+def commit_snapshot(public, snapshot, version):
+    """Commit the snapshot on the snapshot branch and add the release to main.
+
+    A release commit takes the snapshot's tree exactly, with ``main``'s
+    head and the snapshot as parents, so ``main`` moves forward. On the
+    first release into a repository the host created with a starter commit
+    (unrelated history), the snapshot is merged instead, its version of
+    any file both have replacing the starter's; files only the starter has
+    are kept and listed.
 
     Args:
         public: The public repository's working directory.
@@ -451,8 +610,10 @@ def commit_snapshot(public, snapshot, version):
         version: The release version.
 
     Returns:
-        bool: True when the merge finished; False when it stopped on a
-            conflict for the owner to resolve.
+        str | None: ``release`` when the release commit (or the first
+            snapshot) is ``main``, ``starter`` when it was merged into the
+            host's starter commit, and None when that merge stopped on a
+            conflict for the owner.
 
     Raises:
         PublishError: When the release changes nothing.
@@ -471,26 +632,199 @@ def commit_snapshot(public, snapshot, version):
     if not has_ref(public, PUBLIC_BRANCH):
         git(public, "branch", PUBLIC_BRANCH, SNAPSHOT_BRANCH)
         git(public, "checkout", "--quiet", PUBLIC_BRANCH)
-        return True
+        return "release"
     git(public, "checkout", "--quiet", PUBLIC_BRANCH)
-    merge = ["merge", "--no-ff", "-m", f"Release {version}", SNAPSHOT_BRANCH]
     starter = subprocess.run(["git", "-C", str(public), "merge-base", PUBLIC_BRANCH, SNAPSHOT_BRANCH],
                              capture_output=True).returncode != 0
-    if starter:
-        # main holds only what the host created with the repository (a
-        # placeholder README, say): the release's version of a shared file wins.
-        merge[1:1] = ["--allow-unrelated-histories", "-X", "theirs"]
+    if not starter:
+        release = git_text(public, "commit-tree", f"{SNAPSHOT_BRANCH}^{{tree}}", "-p", PUBLIC_BRANCH,
+                           "-p", SNAPSHOT_BRANCH, "-m", f"Release {version}")
+        git(public, "reset", "--quiet", "--hard", release)
+        return "release"
+    # main holds only what the host created with the repository (a
+    # placeholder README, say): the release's version of a shared file wins.
+    merge = ["merge", "--no-ff", "--allow-unrelated-histories", "-X", "theirs", "-m", f"Release {version}",
+             SNAPSHOT_BRANCH]
     result = subprocess.run(["git", "-C", str(public), *merge], capture_output=True, text=True)
-    if result.returncode == 0 and starter:
+    if result.returncode == 0:
         released = set(git_text(public, "ls-tree", "-r", "--name-only", SNAPSHOT_BRANCH).splitlines())
         kept = sorted(set(git_text(public, "ls-tree", "-r", "--name-only", PUBLIC_BRANCH).splitlines()) - released)
         if kept:
             print("publish: kept from the repository's starter commit: " + ", ".join(kept))
-    return result.returncode == 0
+    return "starter" if result.returncode == 0 else None
+
+
+def record_path(public, version):
+    """Locate a staged release's record in the public clone's Git folder.
+
+    Args:
+        public: The public repository.
+        version: The release version.
+
+    Returns:
+        Path: ``.git/labrat-release-<version>.json``.
+    """
+    return Path(git_text(public, "rev-parse", "--absolute-git-dir")) / f"labrat-release-{version}.json"
+
+
+def release_refs(tag):
+    """Name the public refs a release stages.
+
+    Args:
+        tag: The release tag, such as ``v0.5.7``.
+
+    Returns:
+        tuple[str, str, str]: ``main``, the snapshot branch, and the tag.
+    """
+    return f"refs/heads/{PUBLIC_BRANCH}", f"refs/heads/{SNAPSHOT_BRANCH}", f"refs/tags/{tag}"
+
+
+def read_record(public, version):
+    """Load a staged release's record.
+
+    Args:
+        public: The public repository.
+        version: The release version.
+
+    Returns:
+        dict: The record ``export`` wrote.
+
+    Raises:
+        PublishError: When there is none.
+    """
+    path = record_path(public, version)
+    if not path.is_file():
+        raise PublishError(f"no staged release {version} in {public} ({path.name} is missing)")
+    return json.loads(path.read_text())
+
+
+def remote_refs(public, refs):
+    """Read refs from the public clone's ``origin``.
+
+    Args:
+        public: The public repository.
+        refs: Full ref names.
+
+    Returns:
+        dict[str, str]: The ones the remote has, with their values.
+
+    Raises:
+        PublishError: When the remote can't be read; the answer is unknown.
+    """
+    found = {}
+    for line in git_text(public, "ls-remote", "origin", *refs).splitlines():
+        value, name = line.split("\t")
+        if name in refs:
+            found[name] = value
+    return found
+
+
+def finalize_release(source, public, version, part):
+    """Finish the private side of a release that is fully and exactly public.
+
+    Safe to rerun: an existing private tag or ``version/<next>`` branch is
+    kept when it matches and stops the run when it doesn't; nothing is
+    moved or recreated.
+
+    Args:
+        source: The private repository.
+        public: The public repository.
+        version: The released version.
+        part: Which version part ``version/<next>`` bumps, or ``none``.
+
+    Returns:
+        int: The exit status.
+
+    Raises:
+        PublishError: When the remote doesn't hold exactly the staged
+            release, can't be read, or a private ref doesn't match.
+    """
+    record = read_record(public, version)
+    tag, pinned = record["tag"], record["private_commit"]
+    remote = remote_refs(public, release_refs(tag))
+    for ref in release_refs(tag):
+        if remote.get(ref) != record["staged"][ref]:
+            raise PublishError(f"origin's {ref} is not the staged release; nothing changed. Push the release "
+                               "first, or discard it")
+    released, before = record["staged"][release_refs(tag)[0]], record["remote"][release_refs(tag)[0]]
+    if before and parents_of(public, released)[0] != before:
+        raise PublishError(f"the published {PUBLIC_BRANCH} doesn't follow the {PUBLIC_BRANCH} export read; "
+                           "nothing changed")
+    existing = ref_value(source, f"refs/tags/{tag}")
+    if existing is None:
+        git(source, "tag", "-a", tag, pinned, "-m", f"LabRat {version}, released")
+        print(f"publish: tagged the released private commit {pinned[:12]} {tag}")
+    elif git_text(source, "rev-parse", f"{tag}^{{commit}}") != pinned:
+        raise PublishError(f"{source} already has {tag} on another commit; a tag is never moved")
+    else:
+        print(f"publish: {tag} is already on the released private commit")
+    pushes = [(tag, f"refs/tags/{tag}")]
+    if part != "none":
+        upcoming = next_version(version, part)
+        branch = f"version/{upcoming}"
+        if not has_ref(source, f"refs/heads/{branch}"):
+            roll_forward(source, pinned, version, part)
+            print(f"publish: {branch} starts the next version")
+        else:
+            with tempfile.TemporaryDirectory(prefix="labrat-version-") as temp:
+                export_tree(source, branch, temp)
+                found = tree_version(temp)
+            if parents_of(source, branch)[:1] != [pinned] or found != upcoming:
+                raise PublishError(f"{branch} exists but isn't the next version cut from {tag}; fix it by hand")
+            print(f"publish: {branch} already starts the next version")
+        pushes.append((branch, f"refs/heads/{branch}"))
+    if "origin" in git_text(source, "remote").split():
+        try:
+            published = remote_refs(source, [ref for _, ref in pushes])
+        except PublishError:
+            published = {}
+        pushes = [(name, ref) for name, ref in pushes if published.get(ref) != ref_value(source, ref)]
+    record_path(public, version).unlink()
+    if pushes:
+        print(f"publish: push the private side with: git -C {source} push origin "
+              + " ".join(name for name, _ in pushes))
+    if part != "none":
+        print("publish: then merge the version branch into main")
+    return 0
+
+
+def discard_release(public, version):
+    """Undo a staged release that was never published, and nothing else.
+
+    Args:
+        public: The public repository.
+        version: The staged version.
+
+    Returns:
+        None
+
+    Raises:
+        PublishError: When the clone has local changes, a staged ref
+            moved, the remote can't be read or holds part of the release,
+            or this was the repository's first release.
+    """
+    record = read_record(public, version)
+    tag = record["tag"]
+    if git_text(public, "status", "--porcelain"):
+        raise PublishError(f"{public} has uncommitted changes; nothing discarded")
+    for ref in release_refs(tag):
+        if ref_value(public, ref) != record["staged"][ref]:
+            raise PublishError(f"{ref} moved since the release was staged; nothing discarded")
+    remote = remote_refs(public, release_refs(tag))
+    if any(remote.get(ref) == record["staged"][ref] for ref in release_refs(tag)):
+        raise PublishError("the remote already has part of this release; nothing discarded. The owner decides")
+    if any(record["before"][ref] is None for ref in release_refs(tag)[:2]):
+        raise PublishError("this was the repository's first release; reset its branches by hand")
+    git(public, "checkout", "--quiet", "--detach")
+    for ref in release_refs(tag)[:2]:
+        git(public, "update-ref", ref, record["before"][ref], record["staged"][ref])
+    git(public, "tag", "--delete", tag)
+    git(public, "checkout", "--quiet", "--force", PUBLIC_BRANCH)
+    record_path(public, version).unlink()
 
 
 def export(args):
-    """Build, check, and commit a release in the public repository.
+    """Build, check, and stage a release in the public repository.
 
     Args:
         args: Parsed command-line arguments.
@@ -505,10 +839,13 @@ def export(args):
     ref = args.branch
     if args.remote:
         git(source, "fetch", "--quiet", args.remote, args.branch)
+        # Never forced: notes made by an import that isn't pushed yet stay.
+        subprocess.run(["git", "-C", str(source), "fetch", "--quiet", args.remote, f"{NOTES_REF}:{NOTES_REF}"],
+                       capture_output=True)
         ref = f"{args.remote}/{args.branch}"
     if not has_ref(source, ref):
         raise PublishError(f"{source} has no {ref}; create the release branch first")
-    commit = git_text(source, "rev-parse", "--short", ref)
+    pinned = git_text(source, "rev-parse", f"{ref}^{{commit}}")
     patterns = load_denylist(args.denylist)
     with tempfile.TemporaryDirectory(prefix="labrat-release-") as temp:
         snapshot = Path(temp) / "tree"
@@ -516,7 +853,7 @@ def export(args):
         export_tree(source, ref, snapshot)
         version = args.version or tree_version(snapshot)
         tag = f"v{version}"
-        print(f"publish: {ref} ({commit}) as {tag}, {len(snapshot_files(snapshot))} files")
+        print(f"publish: {ref} ({pinned[:12]}) as {tag}, {len(snapshot_files(snapshot))} files")
         changelog = snapshot / "CHANGELOG.md"
         if changelog.is_file() and not re.search(rf"^## {re.escape(version)}\b", changelog.read_text(), re.M):
             raise PublishError(f"CHANGELOG.md has no '## {version}' entry; add one (scripts/changelog.py drafts it)")
@@ -536,28 +873,54 @@ def export(args):
         if args.dry_run:
             print("publish: dry run, public repository untouched")
             return 0
+        if record_path(public, version).exists():
+            raise PublishError(f"release {version} is already staged in {public}; finalize or discard it first")
         check_public(public, tag)
-        if not commit_snapshot(public, snapshot, version):
+        gaps = uncovered_public_commits(public, source, ref) if has_ref(public, PUBLIC_BRANCH) else []
+        if gaps:
+            print(f"publish: public {PUBLIC_BRANCH} has changes the release doesn't include; import each one "
+                  "(publish.py import --pr <n>) and merge it into the release branch first:", file=sys.stderr)
+            for commit in gaps:
+                print(f"  {git_text(public, 'log', '-1', '--format=%h %s', commit)}", file=sys.stderr)
+            return 1
+        names = release_refs(tag)
+        before = {name: ref_value(public, name) for name in names[:2]}
+        remote = {name: ref_value(public, name.replace("refs/heads/", "refs/remotes/origin/")) for name in names[:2]}
+        made = commit_snapshot(public, snapshot, version)
+        if made is None:
             print(
-                f"publish: the merge into {PUBLIC_BRANCH} conflicts with public changes. In {public}, "
+                f"publish: the merge into {PUBLIC_BRANCH} conflicts with the starter commit. In {public}, "
                 f"resolve the conflicts, `git commit`, then `git tag -a {tag} -m 'LabRat {version}'` "
                 "and push as below.",
                 file=sys.stderr,
             )
             return 1
     git(public, "tag", "-a", tag, "-m", f"LabRat {version}")
-    git(source, "tag", "-a", tag, git_text(source, "rev-parse", ref), "-m", f"LabRat {version}, released")
-    print(f"publish: tagged the released private commit {tag}; push it with: git -C {source} push origin {tag}")
+    snapshot_tree = git_text(public, "rev-parse", f"{SNAPSHOT_BRANCH}^{{tree}}")
+    if made == "release" and git_text(public, "rev-parse", f"{tag}^{{tree}}") != snapshot_tree:
+        raise PublishError(f"{tag}'s tree differs from the snapshot; nothing is pushed. Discard the release")
+    record = {"version": version, "tag": tag, "private_commit": pinned, "private_ref": ref, "before": before,
+              "remote": remote, "staged": {name: ref_value(public, name) for name in names}}
+    record_path(public, version).write_text(json.dumps(record, indent=2) + "\n")
     push = ["push", "--atomic", "origin", PUBLIC_BRANCH, SNAPSHOT_BRANCH, tag]
-    if args.push:
-        git(public, *push)
-        print(f"publish: pushed {PUBLIC_BRANCH}, {SNAPSHOT_BRANCH}, and {tag}")
-    else:
-        print(f"publish: {tag} committed in {public}; review it, then: git -C {public} {' '.join(push)}")
-    if args.bump != "none":
-        branch = roll_forward(source, ref, version, args.bump)
-        print(f"publish: {branch} in {source} starts the next version; push it and merge it into main")
-    return 0
+    if not args.push:
+        print(f"publish: {tag} staged in {public}; review it, then: git -C {public} {' '.join(push)}")
+        print(f"publish: then finish the private side: publish.py finalize --public {public} --version {version}"
+              + ("" if args.bump == "patch" else f" --bump {args.bump}"))
+        return 0
+    pushed = subprocess.run(["git", "-C", str(public), *push], capture_output=True, text=True)
+    if pushed.returncode:
+        print(f"publish: the push was refused: {pushed.stderr.strip()}", file=sys.stderr)
+        try:
+            discard_release(public, version)
+        except PublishError as error:
+            print(f"publish: the staged release was kept: {error}", file=sys.stderr)
+            return 1
+        print("publish: nothing was published and the staged release was discarded; fetch, import what "
+              "changed, and release again", file=sys.stderr)
+        return 1
+    print(f"publish: pushed {PUBLIC_BRANCH}, {SNAPSHOT_BRANCH}, and {tag}")
+    return finalize_release(source, public, version, args.bump)
 
 
 def bump(args):
@@ -582,8 +945,119 @@ def bump(args):
     return 0
 
 
-def import_patches(args):
-    """Write public commits since the last release as patches for the private repository.
+def finalize(args):
+    """Finish the private side after a release's public push.
+
+    Args:
+        args: Parsed command-line arguments.
+
+    Returns:
+        int: The exit status.
+    """
+    return finalize_release(Path(args.source), Path(args.public), args.version, args.bump)
+
+
+def discard(args):
+    """Undo a staged release whose push was refused or abandoned.
+
+    Args:
+        args: Parsed command-line arguments.
+
+    Returns:
+        int: The exit status.
+    """
+    discard_release(Path(args.public), args.version)
+    print(f"publish: discarded the staged release {args.version}; the public clone is back where it was")
+    return 0
+
+
+def github_repository(public):
+    """Name the GitHub repository the public clone's ``origin`` points at.
+
+    Args:
+        public: The public repository.
+
+    Returns:
+        str: ``owner/name``.
+
+    Raises:
+        PublishError: When ``origin`` isn't a GitHub URL.
+    """
+    url = git_text(public, "remote", "get-url", "origin")
+    match = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", url)
+    if not match:
+        raise PublishError("origin isn't a GitHub repository; pass --repository owner/name")
+    return f"{match.group(1)}/{match.group(2)}"
+
+
+def fetch_pull(repository, number):
+    """Read a pull request from GitHub's public API (no token needed).
+
+    Args:
+        repository: ``owner/name``.
+        number: The pull request number.
+
+    Returns:
+        dict: The API's answer.
+
+    Raises:
+        PublishError: When GitHub can't be reached or doesn't know it.
+    """
+    request = urllib.request.Request(f"{GITHUB_API}/repos/{repository}/pulls/{number}",
+                                     headers={"Accept": "application/vnd.github+json", "User-Agent": "labrat-publish"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except (urllib.error.URLError, ValueError) as error:
+        raise PublishError(f"could not read pull request {number} from GitHub: {error}") from error
+
+
+def tree_files(root):
+    """Describe every file of an exported tree for an exact comparison.
+
+    Args:
+        root: The tree's folder.
+
+    Returns:
+        dict[str, tuple]: Relative path to (kind, executable, content).
+    """
+    found = {}
+    for relative in snapshot_files(root):
+        path = Path(root) / relative
+        if path.is_symlink():
+            found[relative] = ("link", False, os.readlink(path).encode())
+        else:
+            found[relative] = ("file", bool(path.stat().st_mode & 0o111), path.read_bytes())
+    return found
+
+
+def differing_paths(public, merge, source, branch):
+    """Compare a private branch's export with a public commit's tree.
+
+    Args:
+        public: The public repository.
+        merge: The public commit.
+        source: The private repository.
+        branch: The private branch.
+
+    Returns:
+        list[str]: Paths that differ, sorted; empty when identical.
+    """
+    with tempfile.TemporaryDirectory(prefix="labrat-compare-") as temp:
+        ours, theirs = Path(temp) / "private", Path(temp) / "public"
+        ours.mkdir()
+        theirs.mkdir()
+        export_tree(source, branch, ours)
+        export_tree(public, merge, theirs)
+        mine, upstream = tree_files(ours), tree_files(theirs)
+    return sorted(path for path in set(mine) | set(upstream) if mine.get(path) != upstream.get(path))
+
+
+def import_pull(args):
+    """Bring a pull request merged on GitHub back as a private ``contrib/`` branch.
+
+    With ``--check``, rehearse it against GitHub's proposed merge before
+    the pull request is merged, and leave nothing behind.
 
     Args:
         args: Parsed command-line arguments.
@@ -592,24 +1066,103 @@ def import_patches(args):
         int: The exit status.
 
     Raises:
-        PublishError: When nothing has been published yet.
+        PublishError: When the pull request can't be imported; the message
+            says whether that is the contributor's or the maintainer's to fix.
     """
-    public = Path(args.public)
-    if not has_ref(public, SNAPSHOT_BRANCH):
-        raise PublishError(f"{public} has no {SNAPSHOT_BRANCH}; nothing has been published yet")
-    try:
-        since = git_text(public, "describe", "--tags", "--abbrev=0", "--match", "v*", PUBLIC_BRANCH)
-    except PublishError:
-        since = SNAPSHOT_BRANCH
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    written = git_text(public, "format-patch", "--no-merges", "-o", str(out), f"{since}..{PUBLIC_BRANCH}")
-    if not written:
-        print(f"publish: no public commits since {since}")
+    source, public, number = Path(args.source), Path(args.public), args.pr
+    pull = fetch_pull(args.repository or github_repository(public), number)
+    head = (pull.get("head") or {}).get("sha")
+    if (pull.get("base") or {}).get("ref") != PUBLIC_BRANCH or not head:
+        raise PublishError(f"pull request {number} isn't against {PUBLIC_BRANCH}")
+    git(public, "fetch", "--quiet", "--tags", "origin", PUBLIC_BRANCH)
+    git(public, "fetch", "--quiet", "origin", f"+refs/pull/{number}/head:refs/remotes/origin/pull/{number}/head")
+    main_head = git_text(public, "rev-parse", f"origin/{PUBLIC_BRANCH}")
+    if args.check:
+        if pull.get("merged"):
+            raise PublishError(f"pull request {number} is already merged; import it without --check")
+        git(public, "fetch", "--quiet", "origin",
+            f"+refs/pull/{number}/merge:refs/remotes/origin/pull/{number}/merge")
+        merge = git_text(public, "rev-parse", f"origin/pull/{number}/merge")
+    else:
+        if not pull.get("merged"):
+            raise PublishError(f"pull request {number} isn't merged; merge it on GitHub first")
+        merge = pull.get("merge_commit_sha") or ""
+        if not has_ref(public, merge) or not is_ancestor(public, merge, f"origin/{PUBLIC_BRANCH}"):
+            raise PublishError(f"pull request {number}'s merge {merge[:12]} isn't on {PUBLIC_BRANCH}")
+    parents = parents_of(public, merge)
+    if len(parents) != 2 or parents[1] != head:
+        raise PublishError(f"pull request {number} wasn't merged with a merge commit of its head "
+                           "(squashed or rebased); this flow can't import it")
+    if args.check and parents[0] != main_head:
+        raise PublishError(f"GitHub's proposed merge for {number} isn't on {PUBLIC_BRANCH}'s head yet; try again")
+    first = parents[0]
+    commits = git_text(public, "rev-list", "--reverse", f"{first}..{head}").split()
+    if not commits:
+        raise PublishError(f"pull request {number} brings in no commits")
+    if any(len(parents_of(public, commit)) > 1 for commit in commits):
+        raise PublishError(f"pull request {number} contains a merge commit; ask the contributor to rebase "
+                           "their branch onto the latest release (theirs to fix)")
+    fork = git_text(public, "merge-base", first, head)
+    notes = public_notes(source)
+    ends = {"fork point": counterpart(public, source, fork, notes),
+            f"{PUBLIC_BRANCH} at the merge": counterpart(public, source, first, notes)}
+    for label, private in ends.items():
+        if private is None:
+            missing = fork if label == "fork point" else first
+            raise PublishError(f"the {label} {missing[:12]} has no private counterpart; import "
+                               f"{git_text(public, 'log', '-1', '--format=%s', missing)!r} first (the maintainer's to fix)")
+    suffix = f"-{args.name}" if args.name else ""
+    branch = f"contrib/gh-{number}{suffix}" if not args.check else f"contrib/check-gh-{number}-{os.getpid()}"
+    if has_ref(source, f"refs/heads/{branch}"):
+        raise PublishError(f"{branch} already exists in {source}")
+    message = git(public, "log", "-1", "--format=%B", merge).decode()
+    author = git_text(public, "log", "-1", "--format=%an%x00%ae%x00%aI", merge).split("\0")
+    env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1], GIT_AUTHOR_DATE=author[2])
+    made = kept = False
+    with tempfile.TemporaryDirectory(prefix="labrat-import-") as temp:
+        patches, work = Path(temp) / "patches", Path(temp) / "work"
+        git(public, "format-patch", "--quiet", "--binary", "-o", str(patches), f"{first}..{head}")
+        git(source, "worktree", "add", "--quiet", "--detach", str(work), ends["fork point"])
+        try:
+            applied = subprocess.run(["git", "-C", str(work), "am", "--quiet", *sorted(map(str, patches.iterdir()))],
+                                     capture_output=True, text=True)
+            if applied.returncode:
+                raise PublishError(f"the contributor's commits don't apply onto the private fork point: "
+                                   f"{applied.stderr.strip()[:300]}")
+            tip = git_text(work, "rev-parse", "HEAD")
+            mine = git_text(work, "rev-list", "--reverse", f"{ends['fork point']}..{tip}").split()
+            git(work, "checkout", "--quiet", "-b", branch, ends[f"{PUBLIC_BRANCH} at the merge"])
+            made = True
+            (Path(temp) / "message").write_text(message)
+            merged = subprocess.run(["git", "-C", str(work), "merge", "--quiet", "--no-ff", "-F",
+                                     str(Path(temp) / "message"), tip], capture_output=True, text=True, env=env)
+            if merged.returncode:
+                raise PublishError(f"the private merge doesn't reproduce GitHub's: {merged.stdout.strip()[:300]}")
+            differ = differing_paths(public, merge, source, branch)
+            if differ:
+                raise PublishError("the private import doesn't match GitHub's merge: " + ", ".join(differ[:20]))
+            kept = not args.check
+        except PublishError:
+            subprocess.run(["git", "-C", str(work), "merge", "--abort"], capture_output=True)
+            subprocess.run(["git", "-C", str(work), "am", "--abort"], capture_output=True)
+            raise
+        finally:
+            git(source, "worktree", "remove", "--force", str(work))
+            if made and not kept:
+                git(source, "branch", "--quiet", "-D", branch)
+    if args.check:
+        print(f"publish: pull request {number} imports cleanly (head {head[:12]}, proposed merge {merge[:12]}); "
+              "merge it on GitHub while main is still there, or check again")
         return 0
-    count = len(written.splitlines())
-    print(f"publish: {count} patch(es) since {since} in {out}")
-    print(f"publish: apply them on a private branch with: git am -3 {out}/*.patch")
+    merge_private = git_text(source, "rev-parse", branch)
+    for private, public_commit in [*zip(mine, commits), (merge_private, merge)]:
+        git(source, "notes", f"--ref={NOTES_REF}", "add", "-m", f"public: {public_commit}", private)
+    print(f"publish: {branch} holds pull request {number} ({len(commits)} commit(s)):")
+    target = ends[f"{PUBLIC_BRANCH} at the merge"]
+    for line in git(source, "log", "--reverse", "--format=  %h %an: %s", f"{target}..{branch}").decode().splitlines():
+        print(line)
+    print(f"publish: push it with: git -C {source} push origin {branch} {NOTES_REF}")
+    print("publish: then merge it into the private main with a merge commit")
     return 0
 
 
@@ -624,25 +1177,37 @@ def parse_args(argv):
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    out = commands.add_parser("export", help="publish the release branch as a public release")
+    out = commands.add_parser("export", help="stage the release branch as a public release")
     out.add_argument("--public", required=True, help="the public repository's local clone")
     out.add_argument("--version", help="release version (default: pyproject.toml's)")
     out.add_argument("--denylist", default=str(DEFAULT_DENYLIST), help="regular expressions never to publish")
     out.add_argument("--skip-gate", action="store_true", help="do not run the gate on the snapshot")
     out.add_argument("--dry-run", action="store_true", help="build and check only; leave the public repo alone")
-    out.add_argument("--push", action="store_true", help="push the release after committing it")
+    out.add_argument("--push", action="store_true", help="push the release, then finalize it")
     out.add_argument("--bump", choices=(*BUMP_PARTS, "none"), default="patch",
-                     help="roll the private version forward afterwards (default: patch)")
+                     help="which part version/<next> bumps when finalizing (default: patch)")
     roll = commands.add_parser("bump", help="only roll the private version forward")
     roll.add_argument("--part", choices=BUMP_PARTS, default="patch", help="which part (default: patch)")
     for sub in (out, roll):
-        sub.add_argument("--source", default=str(ROOT), help="the private repository (default: this checkout)")
         sub.add_argument("--branch", default="release", help="the private release branch (default: release)")
         sub.add_argument("--remote", default="origin",
                          help="fetch the release branch from this remote first; '' uses the local branch")
-    back = commands.add_parser("import", help="export public contributions as patches")
+    done = commands.add_parser("finalize", help="tag the private release and start the next version after the push")
+    done.add_argument("--public", required=True, help="the public repository's local clone")
+    done.add_argument("--version", required=True, help="the released version")
+    done.add_argument("--bump", choices=(*BUMP_PARTS, "none"), default="patch",
+                      help="which part version/<next> bumps (default: patch)")
+    drop = commands.add_parser("discard", help="undo a staged release that was not published")
+    drop.add_argument("--public", required=True, help="the public repository's local clone")
+    drop.add_argument("--version", required=True, help="the staged version")
+    back = commands.add_parser("import", help="bring a pull request merged on GitHub back as a contrib/ branch")
     back.add_argument("--public", required=True, help="the public repository's local clone")
-    back.add_argument("--out", required=True, help="folder for the patch files")
+    back.add_argument("--pr", required=True, type=int, help="the pull request number")
+    back.add_argument("--name", help="a short slug for the branch name")
+    back.add_argument("--check", action="store_true", help="rehearse the import before the GitHub merge")
+    back.add_argument("--repository", help="owner/name on GitHub (default: from the clone's origin)")
+    for sub in (out, roll, done, back):
+        sub.add_argument("--source", default=str(ROOT), help="the private repository (default: this checkout)")
     return parser.parse_args(argv)
 
 
@@ -656,8 +1221,9 @@ def main(argv=None):
         int: The exit status.
     """
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    commands = {"export": export, "import": import_pull, "bump": bump, "finalize": finalize, "discard": discard}
     try:
-        return {"export": export, "import": import_patches, "bump": bump}[args.command](args)
+        return commands[args.command](args)
     except PublishError as error:
         print(f"publish: {error}", file=sys.stderr)
         return 1

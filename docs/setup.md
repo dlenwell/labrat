@@ -70,7 +70,10 @@ Select **+** to open the catalog, choose a category, then the product, such
 as UniFi Network (an API key), Proxmox VE (an API token ID and secret),
 Pi-hole (an application password), or OPNsense (an API key and secret for a
 user with only the privileges [the discovery guide](discovery-adapters.md#opnsense-optional) lists), or
-node_exporter (exporter URLs, for [machine temperatures](discovery-adapters.md#node_exporter-optional)).
+node_exporter (exporter URLs, for [machine temperatures](discovery-adapters.md#node_exporter-optional)
+and a plain Linux machine's vital signs), or smartctl_exporter (exporter URLs,
+for [drive health](discovery-adapters.md#plain-linux-machines-node_exporter-and-smartctl_exporter)),
+or nvidia_gpu_exporter (exporter URLs, for [NVIDIA graphics cards](discovery-adapters.md#nvidia-graphics-cards-nvidia_gpu_exporter)).
 Use read-only credentials. For Proxmox, `VM.Audit` on `/vms` also lets Discovery
 recognize VMs and containers among network clients.
 

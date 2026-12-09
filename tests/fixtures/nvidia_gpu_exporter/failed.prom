@@ -1,0 +1,10 @@
+# Invented: nvidia_gpu_exporter answering while nvidia-smi fails (a driver/library mismatch after an update).
+# HELP nvidia_gpu_exporter_build_info A metric with a constant '1' value labeled by version, revision, branch, goversion from which nvidia_gpu_exporter was built, and the goos and goarch for the build.
+# TYPE nvidia_gpu_exporter_build_info gauge
+nvidia_gpu_exporter_build_info{branch="HEAD",goarch="amd64",goos="linux",goversion="go1.27.4",revision="0",tags="fips140v1.0",version="1.19.0"} 1
+# HELP nvidia_smi_command_exit_code Exit code of the last scrape command
+# TYPE nvidia_smi_command_exit_code gauge
+nvidia_smi_command_exit_code 9
+# HELP nvidia_smi_failed_scrapes_total Number of failed scrapes
+# TYPE nvidia_smi_failed_scrapes_total counter
+nvidia_smi_failed_scrapes_total 3

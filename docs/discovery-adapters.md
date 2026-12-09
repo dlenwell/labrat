@@ -676,6 +676,141 @@ view, one condition and one ignore rule per sensor. Readings without
 hardware limits, fans, and stale readings never raise. The full design is
 `planning/specs/node-exporter.md`.
 
+#### Plain Linux machines (node_exporter and smartctl_exporter)
+
+A standalone node_exporter target also feeds a machine's vital signs from
+the same page (`collector/node_system.py`): memory and swap
+(`node_memory_MemTotal_bytes`, `MemAvailable`, `SwapTotal`, `SwapFree`),
+load (`node_load1/5/15`), the CPU count and its busy share between two
+reads (`node_cpu_seconds_total`), uptime (`node_boot_time_seconds` against
+`node_time_seconds`), data filesystems (`node_filesystem_size_bytes` and
+`avail_bytes` for ext2/3/4, xfs, btrfs, zfs, vfat, exfat, f2fs, bcachefs,
+and ntfs; tmpfs, overlay, squashfs, and mounts under `/run`, `/snap`,
+`/var/snap`, `/var/lib/kubelet`, `/var/lib/rancher`, `/var/lib/docker`,
+and `/var/lib/containers` are left out; a bind mount counts once), ZFS
+pool state (`node_zfs_zpool_state`), the operating system
+(`node_os_info`), the board (`node_dmi_info`), the kernel's drives
+(`node_disk_info`), and GPU power (`node_hwmon_power_average_watt`). A
+pool's size is not reported by node_exporter, so it is estimated from its
+mounted datasets (what they hold plus the shared free space). hwmon chips
+of graphics cards (`amdgpu`, `radeon`, `nouveau`, `i915`, `xe`) are
+labelled GPU. NVIDIA's own driver reports nothing through hwmon, so an
+NVIDIA card needs an nvidia_gpu_exporter integration (below). The CPU model appears when node_exporter runs with
+`--collector.cpu.info`.
+
+A **smartctl_exporter** integration (prometheus-community's, 0.15 tested)
+reads drive health (`collector/smartctl.py`): a list of exporter URLs
+(default port 9633), one Basic auth pair, the usual certificate settings,
+and an interval (default 300 s, 60 to 3600, or 0 for every full scan).
+Targets are read during full scans only, at most once per interval, in
+their own batch: the same limits, but 15 s to read and 30 s for the batch,
+because the exporter may run smartctl while it answers. Per drive it keeps
+the model, family, firmware, interface, protocol, capacity, rotation,
+link speed, SMART pass or fail, smartctl's exit status, temperature,
+power-on hours (from `smartctl_device_power_on_seconds`, never a packed
+raw attribute), power cycles, NVMe percentage used, available spare and
+its threshold, critical warning, media errors, error-log entries and bytes
+written, and the ATA counters `Reallocated_Sector_Ct`,
+`Current_Pending_Sector`, `Offline_Uncorrectable`, `Reported_Uncorrect`,
+`UDMA_CRC_Error_Count`, and `Total_LBAs_Written` (low 32 bits of the raw
+value), wear from the attributes Proxmox VE reads (`Media_Wearout_Indicator`,
+`Wear_Leveling_Count`, and others), and every attribute at or below its
+threshold. Serial numbers are not stored.
+
+Neither needs a discovery source. On the Cluster page, every host read by a
+standalone node_exporter or smartctl_exporter target is a machine under
+**Linux machines** (`labrat/linux_machines.py`); the two exporters pair by
+the host in their URLs. A machine is named after the device discovery
+matched (by MAC or hostname), else its node_exporter hostname, else its
+host. Its node screen, drive shelves, and ZFS cards are the Proxmox ones;
+the Storage tab adds a filesystem table, and the **Health** tab shows every
+machine, Proxmox nodes included, at a glance. Verdicts (ok, warning,
+failing, or no data, with the reasons) come from `labrat/machine_health.py`:
+
+- a drive fails on a failed SMART check, smartctl's failing exit bits, a
+  pre-failure attribute at its threshold, or an NVMe reliability or
+  read-only warning; it is a warning on any reallocated, pending,
+  offline-uncorrectable, or reported-uncorrectable sector, NVMe media
+  errors, 80 % or more of rated life used, spare below its threshold,
+  other NVMe critical warnings, an old-age attribute at its threshold, a
+  failed self-test, or heat at the drive views' limits (NVMe 60 °C,
+  SSD 55 °C, hard disk 50 °C);
+- a ZFS pool is a warning when DEGRADED or 90 % allocated, failing in any
+  other state but ONLINE; a filesystem is a warning at 90 % full, read-only,
+  or unreadable;
+- a machine is the worst of those, plus a temperature at its hardware
+  critical limit (failing) or maximum (warning), less than 10 % of memory
+  available, or drive data no longer current; with no current node_exporter
+  reading it shows *no data since* the last good read.
+
+The same page's diskstats counters (`node_disk_io_time_seconds_total`,
+`node_disk_read_bytes_total`, `node_disk_written_bytes_total`; kernel
+counters, so no drive is touched and no extra request is made) give each
+whole disk its busy share and read and write rates between two reads.
+Partitions, loop, zram, ram, and device-mapper or md devices are left out
+unless they are all there is. They pair with the smartctl_exporter drives
+by device name: each bay's activity lamp on the drive shelves blinks at
+its own drive's rate (a CSS animation, still only refreshed with the page;
+no motion with reduced motion), its tooltip gives the busy share and
+speeds, and the shelf header shows the machine's total. Proxmox nodes keep
+their node-wide I/O pressure reading.
+
+ZFS pool details come from an optional node_exporter **textfile** (any
+script run by a timer that writes `zpool` output as metrics into
+node_exporter's `--collector.textfile.directory`). When the page carries
+`zfs_pool_info{pool,health}`, `zfs_pool_size_bytes`, `allocated_bytes`,
+`free_bytes`, `fragmentation_ratio`, `dedup_ratio`,
+`zfs_pool_scan_end_timestamp_seconds`, `scan_repaired_bytes`, and
+`scan_errors` (each `{pool,kind=scrub|resilver}`),
+`zfs_pool_scan_in_progress`, `zfs_pool_data_errors`,
+`zfs_pool_device_info{pool,vdev,device,state}`, and
+`zfs_pool_device_errors{pool,device,kind=read|write|checksum}`, a pool
+shows its real size, fragmentation, and dedup, its member drives by vdev
+(matched to the smartctl_exporter drives by device name, which then read
+*in pool tank (mirror-0)* instead of *not mounted*), each member's error
+counters, and its last scrub. A pool is then also a **warning** on any
+member read, write, or checksum error, errors found by the last scrub or
+resilver, or no scrub in 35 days (or none on record), and **failing** when
+ZFS reports permanent data errors. Without the textfile, the estimate
+above stays.
+
+#### NVIDIA graphics cards (nvidia_gpu_exporter)
+
+An **nvidia_gpu_exporter** integration (utkuozdemir/nvidia_gpu_exporter,
+1.19 tested) reads NVIDIA cards (`collector/nvidia.py`): a list of exporter
+URLs (default port 9835), one Basic auth pair, the usual certificate
+settings, and an interval (default 60 s, 30 to 3600, or 0 for every full
+scan). Targets are read during full scans, at most once per interval, in
+their own batch (10 s to read, 20 s for the batch). Per card, joined on the
+exporter's `uuid` label (never stored, nor the serial number), it keeps
+from `nvidia_smi_gpu_info` the name, index, driver, CUDA, and VBIOS
+versions, and `nvidia_smi_temperature_gpu` (and `temperature_memory` where
+the card reports it), `fan_speed_ratio`, `power_draw_watts` against
+`enforced_power_limit_watts`, `power_max_limit_watts`,
+`utilization_gpu_ratio`, `utilization_memory_ratio`, `memory_used_bytes`
+and `memory_total_bytes`, the current and maximum clocks, the P-state, the
+PCIe link, and the thermal-slowdown and power-brake clock event reasons. A
+page whose `nvidia_smi_command_exit_code` is not 0 (nvidia-smi failed, for
+example after a driver update without a reboot) counts as a failed read.
+
+The cards show on the machine whose node_exporter (or smartctl_exporter)
+URL has the same host, or as a machine of their own: a row per card on the
+Health tab card, as AMD cards have, and a Graphics block on the node
+screen with temperature, fan, power, use, video memory, and driver. The
+exporter does not report the cards' slowdown or shutdown temperatures, so
+a card is a **warning** at 85 °C or more (memory 95 °C), while its clocks
+are held down by heat (hardware or software thermal slowdown), or with
+the hardware power brake on. A machine whose card exporter has no current
+reading is a warning, *no graphics-card data since* the last good read.
+
+A minimal deployment, with Basic auth through the exporter's
+`--web.config.file`:
+
+```sh
+nvidia_gpu_exporter --web.listen-address=:9835 --web.config.file=/etc/nvidia_gpu_exporter/web.yml
+curl -s -u labrat:PASSWORD http://localhost:9835/metrics | grep nvidia_smi_temperature_gpu
+```
+
 ### OPNsense (optional)
 
 Add an **OPNsense** integration in Settings with the firewall's HTTPS

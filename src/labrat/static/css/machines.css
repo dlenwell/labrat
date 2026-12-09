@@ -1,0 +1,340 @@
+/* Copyright 2026 LabRat contributors. SPDX-License-Identifier: Apache-2.0 */
+/* Used by: Cluster. */
+/*
+ * Machine health on the Cluster page (js/machines.js): the Health tab's
+ * machine cards, verdict badges and reasons, the Linux node screen's own
+ * modules, and the Storage tab's filesystem table. Cards and rows build on
+ * cluster.css (.cluster-card, .cluster-node-row) and nodes.css (modules);
+ * colours are the theme's status tokens, so both themes follow.
+ *
+ * Contents
+ *   01. Verdicts and reasons
+ *   02. Machine cards
+ *   03. Node screen modules
+ *   04. Filesystem table
+ *   05. Phones
+ */
+
+/* ========================================================================== */
+/* 01. VERDICTS AND REASONS                                                    */
+/* ========================================================================== */
+
+.machine-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-secondary);
+    font: 600 var(--text-xs) var(--font-mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.machine-status.is-ok {
+    border-color: color-mix(in srgb, var(--color-status-ok) 45%, transparent);
+    background: var(--color-status-ok-surface);
+    color: var(--color-status-ok);
+}
+
+.machine-status.is-warning {
+    border-color: color-mix(in srgb, var(--color-status-warning) 55%, transparent);
+    background: var(--color-status-warning-surface);
+    color: var(--color-status-warning);
+}
+
+.machine-status.is-failing {
+    border-color: color-mix(in srgb, var(--color-status-error) 55%, transparent);
+    background: var(--color-status-error-surface);
+    color: var(--color-status-error);
+}
+
+.machine-status.is-compact {
+    padding: 0 0.45rem;
+    font-size: 10px;
+}
+
+.machine-status.is-compact .led {
+    display: none;
+}
+
+/* Reasons, worst first: what set the verdict, and notes. */
+.machine-reasons {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+}
+
+.machine-reasons li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+    color: var(--color-text-secondary);
+}
+
+.machine-reasons li .led {
+    flex: 0 0 auto;
+    align-self: center;
+}
+
+.machine-reasons li.is-failing {
+    color: var(--color-status-error);
+}
+
+.machine-reasons li.is-warning {
+    color: var(--color-status-warning);
+}
+
+.machine-reasons li.is-note,
+.machine-reasons-more,
+.machine-reasons-clear {
+    color: var(--color-text-muted);
+}
+
+.machine-reason-part {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    font-weight: 600;
+}
+
+.machine-reasons-clear {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+}
+
+/* ========================================================================== */
+/* 02. MACHINE CARDS                                                           */
+/* ========================================================================== */
+
+/* One card per machine, the same scales in each (like the node cards). */
+.machine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: var(--space-2);
+    align-items: start;
+}
+
+.machine-card {
+    display: grid;
+    gap: 0.15rem;
+    border-left-width: 3px;
+}
+
+.machine-card.is-ok {
+    border-left-color: var(--color-status-ok);
+}
+
+.machine-card.is-warning {
+    border-left-color: var(--color-status-warning);
+}
+
+.machine-card.is-failing {
+    border-left-color: var(--color-status-error);
+}
+
+.machine-card.is-unknown {
+    border-left-color: var(--color-border);
+}
+
+.machine-card-heading h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.machine-card-heading h3 a:hover,
+.machine-card-heading h3 a:focus-visible {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+
+.machine-card .cluster-node-model {
+    margin-bottom: var(--space-1);
+}
+
+.machine-fans {
+    margin: 0.2rem 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+
+.machine-storage {
+    margin-top: 0.2rem;
+    padding-top: 0.3rem;
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+/* Mount points can be long: a wider key column that truncates. */
+.machine-storage-row {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 3.4rem;
+}
+
+.machine-storage-row .cluster-node-key {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.machine-drives {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0.3rem 0 0;
+    padding: 0.3rem 0 0;
+    border-top: 1px dashed var(--color-border-subtle);
+    list-style: none;
+}
+
+.machine-drive {
+    display: grid;
+    grid-template-columns: auto 3.6rem minmax(0, 1fr) 2.4rem;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+}
+
+.machine-drive-name {
+    color: var(--color-text-primary);
+    font: 600 var(--text-xs) var(--font-mono);
+}
+
+.machine-drive-model {
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.machine-drive-temp {
+    color: var(--color-text-secondary);
+    font: 600 var(--text-xs) var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.machine-drive.is-warning .machine-drive-name {
+    color: var(--color-status-warning);
+}
+
+.machine-drive.is-failing .machine-drive-name {
+    color: var(--color-status-error);
+}
+
+/* ========================================================================== */
+/* 03. NODE SCREEN MODULES                                                     */
+/* ========================================================================== */
+
+.machine-health-module .machine-status {
+    justify-self: start;
+    margin-bottom: var(--space-2);
+}
+
+.machine-pool + .machine-pool,
+.machine-gpu + .machine-gpu {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+.machine-pool-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 0.3rem;
+    font: 600 var(--text-sm) var(--font-mono);
+}
+
+.machine-gpu.is-nvidia .machine-pool-name strong {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.machine-gpu.is-nvidia .machine-pool-name span {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.machine-gpu-reason {
+    margin: 0.3rem 0 0;
+    font-size: var(--text-sm);
+}
+
+.machine-gpu-reason.is-warning {
+    color: var(--color-status-warning);
+}
+
+.machine-gpu-reason.is-failing {
+    color: var(--color-status-error);
+}
+
+.machine-mount {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ========================================================================== */
+/* 04. FILESYSTEM TABLE                                                        */
+/* ========================================================================== */
+
+.machine-table-wrap {
+    overflow-x: auto;
+}
+
+.machine-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-xs);
+}
+
+.machine-table th,
+.machine-table td {
+    padding: 0.35rem var(--space-2);
+    border-bottom: 1px solid var(--color-border-subtle);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.machine-table th {
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+.machine-table td:nth-child(6) {
+    display: grid;
+    grid-template-columns: minmax(5rem, 1fr) 3rem;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 9rem;
+}
+
+.machine-table-figure {
+    font-family: var(--font-mono);
+    text-align: right;
+}
+
+/* ========================================================================== */
+/* 05. PHONES                                                                  */
+/* ========================================================================== */
+
+@media (max-width: 640px) {
+    .machine-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Six Cluster tabs fit a phone with tighter tabs. */
+@media (max-width: 480px) {
+    .cluster-page .room-view-tab {
+        padding-inline: var(--space-1);
+    }
+}

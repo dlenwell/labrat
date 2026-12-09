@@ -90,6 +90,17 @@
     min-width: 0;
 }
 
+/* A Summary node card's name opens the node's screen. */
+.cluster-node-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.cluster-node-link:hover {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+}
+
 .cluster-node-heading h3,
 .cluster-guest-heading h3 {
     flex: 1 1 auto;
@@ -223,19 +234,6 @@
 
 .cluster-guest.is-template {
     border-style: dashed;
-}
-
-/* The grouping tool shows the icon of the current grouping. */
-#cluster-group[data-group="vlan"] .cluster-group-node,
-#cluster-group[data-group="node"] .cluster-group-vlan {
-    display: none;
-}
-
-/* The style tool shows the icon of the current presentation. */
-#cluster-compute-style:not([data-style="cards"]) .cluster-style-cards,
-#cluster-compute-style:not([data-style="list"]) .cluster-style-list,
-#cluster-compute-style:not([data-style="map"]) .cluster-style-map {
-    display: none;
 }
 
 /* List: a ledger like the Clients list, a heading row per group. */
@@ -464,11 +462,6 @@
 }
 
 /* The diagram: nodes, bridges, and VLANs in columns, linked by curves. */
-#cluster-network-style[data-style="grid"] .cluster-style-diagram,
-#cluster-network-style[data-style="diagram"] .cluster-style-grid {
-    display: none;
-}
-
 .cluster-diagram {
     position: relative;
     overflow-x: auto;
@@ -815,9 +808,3 @@
     width: 7rem;
 }
 
-
-/* The ZFS and Ceph style toggle shows the icon of the current view. */
-#cluster-zfs-style:not([data-style="shelf"]) .cluster-style-shelf,
-#cluster-zfs-style:not([data-style="cards"]) .cluster-style-cards {
-    display: none;
-}

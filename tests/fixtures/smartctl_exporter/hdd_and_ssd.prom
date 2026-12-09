@@ -1,0 +1,235 @@
+# Cut from a smartctl_exporter 0.15.0 page (smartctl 7.5); serial numbers blanked.
+# HELP smartctl_device Device info
+# TYPE smartctl_device gauge
+smartctl_device{ata_additional_product_id="unknown",ata_version="ACS-2 (minor revision not indicated)",device="sdb",firmware_version="EX04",form_factor="",interface="sat",model_family="unknown",model_name="EXAMPLE SSD 512GB",protocol="ATA",sata_version="SATA 3.1",scsi_product="",scsi_revision="",scsi_vendor="",scsi_version="",serial_number=""} 1
+smartctl_device{ata_additional_product_id="unknown",ata_version="ACS-3 T13/2161-D revision 5",device="sda",firmware_version="0001",form_factor="3.5 inches",interface="sat",model_family="Example Spinners 3.5 (SMR)",model_name="EXAMPLE HDD 8TB",protocol="ATA",sata_version="SATA 3.1",scsi_product="",scsi_revision="",scsi_vendor="",scsi_version="",serial_number=""} 1
+# HELP smartctl_device_attribute Device attributes
+# TYPE smartctl_device_attribute gauge
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="240",attribute_name="Head_Flying_Hours",attribute_value_type="raw",device="sda"} 2.939054710598131e+15
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="240",attribute_name="Head_Flying_Hours",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="240",attribute_name="Head_Flying_Hours",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="240",attribute_name="Head_Flying_Hours",attribute_value_type="worst",device="sda"} 253
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="raw",device="sda"} 1.3283980321e+10
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="worst",device="sda"} 253
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="raw",device="sda"} 6.5330089718e+10
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="",attribute_flags_short="------",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="worst",device="sda"} 253
+smartctl_device_attribute{attribute_flags_long="event_count",attribute_flags_short="----C-",attribute_id="198",attribute_name="Offline_Uncorrectable",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="event_count",attribute_flags_short="----C-",attribute_id="198",attribute_name="Offline_Uncorrectable",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="event_count",attribute_flags_short="----C-",attribute_id="198",attribute_name="Offline_Uncorrectable",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="event_count",attribute_flags_short="----C-",attribute_id="198",attribute_name="Offline_Uncorrectable",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="raw",device="sdb"} 1212
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="171",attribute_name="Unknown_Attribute",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="171",attribute_name="Unknown_Attribute",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="171",attribute_name="Unknown_Attribute",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="171",attribute_name="Unknown_Attribute",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="172",attribute_name="Unknown_Attribute",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="172",attribute_name="Unknown_Attribute",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="172",attribute_name="Unknown_Attribute",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="172",attribute_name="Unknown_Attribute",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="173",attribute_name="Unknown_Attribute",attribute_value_type="raw",device="sdb"} 175
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="173",attribute_name="Unknown_Attribute",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="173",attribute_name="Unknown_Attribute",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="173",attribute_name="Unknown_Attribute",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="174",attribute_name="Unknown_Attribute",attribute_value_type="raw",device="sdb"} 326
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="174",attribute_name="Unknown_Attribute",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="174",attribute_name="Unknown_Attribute",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="174",attribute_name="Unknown_Attribute",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="180",attribute_name="Unused_Rsvd_Blk_Cnt_Tot",attribute_value_type="raw",device="sdb"} 125
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="180",attribute_name="Unused_Rsvd_Blk_Cnt_Tot",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="180",attribute_name="Unused_Rsvd_Blk_Cnt_Tot",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="180",attribute_name="Unused_Rsvd_Blk_Cnt_Tot",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="233",attribute_name="Media_Wearout_Indicator",attribute_value_type="raw",device="sdb"} 1.6777215e+07
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="233",attribute_name="Media_Wearout_Indicator",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="233",attribute_name="Media_Wearout_Indicator",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="233",attribute_name="Media_Wearout_Indicator",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="raw",device="sdb"} 53723
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="241",attribute_name="Total_LBAs_Written",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="raw",device="sdb"} 59005
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="242",attribute_name="Total_LBAs_Read",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="249",attribute_name="Unknown_Attribute",attribute_value_type="raw",device="sdb"} 69754
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="249",attribute_name="Unknown_Attribute",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="249",attribute_name="Unknown_Attribute",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="249",attribute_name="Unknown_Attribute",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="3",attribute_name="Spin_Up_Time",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="3",attribute_name="Spin_Up_Time",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="3",attribute_name="Spin_Up_Time",attribute_value_type="value",device="sda"} 95
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online",attribute_flags_short="PO----",attribute_id="3",attribute_name="Spin_Up_Time",attribute_value_type="worst",device="sda"} 91
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count",attribute_flags_short="PO--C-",attribute_id="10",attribute_name="Spin_Retry_Count",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count",attribute_flags_short="PO--C-",attribute_id="10",attribute_name="Spin_Retry_Count",attribute_value_type="thresh",device="sda"} 97
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count",attribute_flags_short="PO--C-",attribute_id="10",attribute_name="Spin_Retry_Count",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count",attribute_flags_short="PO--C-",attribute_id="10",attribute_name="Spin_Retry_Count",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="thresh",device="sda"} 10
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,event_count,auto_keep",attribute_flags_short="PO--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="1",attribute_name="Raw_Read_Error_Rate",attribute_value_type="raw",device="sda"} 7.0389588e+07
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="1",attribute_name="Raw_Read_Error_Rate",attribute_value_type="thresh",device="sda"} 6
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="1",attribute_name="Raw_Read_Error_Rate",attribute_value_type="value",device="sda"} 78
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="1",attribute_name="Raw_Read_Error_Rate",attribute_value_type="worst",device="sda"} 64
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="7",attribute_name="Seek_Error_Rate",attribute_value_type="raw",device="sda"} 1.27949353e+08
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="7",attribute_name="Seek_Error_Rate",attribute_value_type="thresh",device="sda"} 45
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="7",attribute_name="Seek_Error_Rate",attribute_value_type="value",device="sda"} 81
+smartctl_device_attribute{attribute_flags_long="prefailure,updated_online,performance,error_rate",attribute_flags_short="POSR--",attribute_id="7",attribute_name="Seek_Error_Rate",attribute_value_type="worst",device="sda"} 60
+smartctl_device_attribute{attribute_flags_long="updated_online",attribute_flags_short="-O----",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="raw",device="sdb"} 45
+smartctl_device_attribute{attribute_flags_long="updated_online",attribute_flags_short="-O----",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online",attribute_flags_short="-O----",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online",attribute_flags_short="-O----",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="190",attribute_name="Airflow_Temperature_Cel",attribute_value_type="raw",device="sda"} 5.55548705e+08
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="190",attribute_name="Airflow_Temperature_Cel",attribute_value_type="thresh",device="sda"} 40
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="190",attribute_name="Airflow_Temperature_Cel",attribute_value_type="value",device="sda"} 67
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="190",attribute_name="Airflow_Temperature_Cel",attribute_value_type="worst",device="sda"} 51
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="raw",device="sda"} 7.3014444065e+10
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="value",device="sda"} 33
+smartctl_device_attribute{attribute_flags_long="updated_online,auto_keep",attribute_flags_short="-O---K",attribute_id="194",attribute_name="Temperature_Celsius",attribute_value_type="worst",device="sda"} 49
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count",attribute_flags_short="-O-RC-",attribute_id="195",attribute_name="Hardware_ECC_Recovered",attribute_value_type="raw",device="sda"} 7.0389588e+07
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count",attribute_flags_short="-O-RC-",attribute_id="195",attribute_name="Hardware_ECC_Recovered",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count",attribute_flags_short="-O-RC-",attribute_id="195",attribute_name="Hardware_ECC_Recovered",attribute_value_type="value",device="sda"} 78
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count",attribute_flags_short="-O-RC-",attribute_id="195",attribute_name="Hardware_ECC_Recovered",attribute_value_type="worst",device="sda"} 64
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count,auto_keep",attribute_flags_short="-O-RCK",attribute_id="189",attribute_name="High_Fly_Writes",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count,auto_keep",attribute_flags_short="-O-RCK",attribute_id="189",attribute_name="High_Fly_Writes",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count,auto_keep",attribute_flags_short="-O-RCK",attribute_id="189",attribute_name="High_Fly_Writes",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,error_rate,event_count,auto_keep",attribute_flags_short="-O-RCK",attribute_id="189",attribute_name="High_Fly_Writes",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count",attribute_flags_short="-O--C-",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count",attribute_flags_short="-O--C-",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count",attribute_flags_short="-O--C-",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count",attribute_flags_short="-O--C-",attribute_id="197",attribute_name="Current_Pending_Sector",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="raw",device="sda"} 199
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="thresh",device="sda"} 20
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="12",attribute_name="Power_Cycle_Count",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="170",attribute_name="Unknown_Attribute",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="170",attribute_name="Unknown_Attribute",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="170",attribute_name="Unknown_Attribute",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="170",attribute_name="Unknown_Attribute",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="178",attribute_name="Used_Rsvd_Blk_Cnt_Chip",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="178",attribute_name="Used_Rsvd_Blk_Cnt_Chip",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="178",attribute_name="Used_Rsvd_Blk_Cnt_Chip",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="178",attribute_name="Used_Rsvd_Blk_Cnt_Chip",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="183",attribute_name="Runtime_Bad_Block",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="183",attribute_name="Runtime_Bad_Block",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="183",attribute_name="Runtime_Bad_Block",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="183",attribute_name="Runtime_Bad_Block",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="thresh",device="sda"} 99
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="184",attribute_name="End-to-End_Error",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="187",attribute_name="Reported_Uncorrect",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="188",attribute_name="Command_Timeout",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="188",attribute_name="Command_Timeout",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="188",attribute_name="Command_Timeout",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="188",attribute_name="Command_Timeout",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="191",attribute_name="G-Sense_Error_Rate",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="191",attribute_name="G-Sense_Error_Rate",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="191",attribute_name="G-Sense_Error_Rate",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="191",attribute_name="G-Sense_Error_Rate",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="192",attribute_name="Power-Off_Retract_Count",attribute_value_type="raw",device="sda"} 101
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="192",attribute_name="Power-Off_Retract_Count",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="192",attribute_name="Power-Off_Retract_Count",attribute_value_type="value",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="192",attribute_name="Power-Off_Retract_Count",attribute_value_type="worst",device="sda"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="193",attribute_name="Load_Cycle_Count",attribute_value_type="raw",device="sda"} 22969
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="193",attribute_name="Load_Cycle_Count",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="193",attribute_name="Load_Cycle_Count",attribute_value_type="value",device="sda"} 89
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="193",attribute_name="Load_Cycle_Count",attribute_value_type="worst",device="sda"} 89
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="4",attribute_name="Start_Stop_Count",attribute_value_type="raw",device="sda"} 4312
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="4",attribute_name="Start_Stop_Count",attribute_value_type="thresh",device="sda"} 20
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="4",attribute_name="Start_Stop_Count",attribute_value_type="value",device="sda"} 96
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="4",attribute_name="Start_Stop_Count",attribute_value_type="worst",device="sda"} 96
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="raw",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="5",attribute_name="Reallocated_Sector_Ct",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="raw",device="sda"} 9.718574688030126e+15
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="raw",device="sdb"} 23500
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="thresh",device="sdb"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="value",device="sda"} 40
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="value",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="worst",device="sda"} 40
+smartctl_device_attribute{attribute_flags_long="updated_online,event_count,auto_keep",attribute_flags_short="-O--CK",attribute_id="9",attribute_name="Power_On_Hours",attribute_value_type="worst",device="sdb"} 100
+smartctl_device_attribute{attribute_flags_long="updated_online,performance,error_rate,event_count,auto_keep",attribute_flags_short="-OSRCK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="raw",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,performance,error_rate,event_count,auto_keep",attribute_flags_short="-OSRCK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="thresh",device="sda"} 0
+smartctl_device_attribute{attribute_flags_long="updated_online,performance,error_rate,event_count,auto_keep",attribute_flags_short="-OSRCK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="value",device="sda"} 200
+smartctl_device_attribute{attribute_flags_long="updated_online,performance,error_rate,event_count,auto_keep",attribute_flags_short="-OSRCK",attribute_id="199",attribute_name="UDMA_CRC_Error_Count",attribute_value_type="worst",device="sda"} 200
+# HELP smartctl_device_block_size Device block size
+# TYPE smartctl_device_block_size gauge
+smartctl_device_block_size{blocks_type="logical",device="sda"} 512
+smartctl_device_block_size{blocks_type="logical",device="sdb"} 512
+smartctl_device_block_size{blocks_type="physical",device="sda"} 4096
+smartctl_device_block_size{blocks_type="physical",device="sdb"} 512
+# HELP smartctl_device_capacity_blocks Device capacity in blocks
+# TYPE smartctl_device_capacity_blocks gauge
+smartctl_device_capacity_blocks{device="sda"} 1.5628053168e+10
+smartctl_device_capacity_blocks{device="sdb"} 1.000215216e+09
+# HELP smartctl_device_capacity_bytes Device capacity in bytes
+# TYPE smartctl_device_capacity_bytes gauge
+smartctl_device_capacity_bytes{device="sda"} 8.001563222016e+12
+smartctl_device_capacity_bytes{device="sdb"} 5.12110190592e+11
+# HELP smartctl_device_error_log_count Device SMART error log count
+# TYPE smartctl_device_error_log_count gauge
+smartctl_device_error_log_count{device="sda",error_log_type="summary"} 0
+smartctl_device_error_log_count{device="sdb",error_log_type="summary"} 0
+# HELP smartctl_device_interface_speed Device interface speed, bits per second
+# TYPE smartctl_device_interface_speed gauge
+smartctl_device_interface_speed{device="sda",speed_type="current"} 6e+09
+smartctl_device_interface_speed{device="sda",speed_type="max"} 6e+09
+smartctl_device_interface_speed{device="sdb",speed_type="current"} 6e+09
+smartctl_device_interface_speed{device="sdb",speed_type="max"} 6e+09
+# HELP smartctl_device_power_cycle_count Device power cycle count
+# TYPE smartctl_device_power_cycle_count counter
+smartctl_device_power_cycle_count{device="sda"} 199
+smartctl_device_power_cycle_count{device="sdb"} 1212
+# HELP smartctl_device_power_on_seconds Device power on seconds
+# TYPE smartctl_device_power_on_seconds counter
+smartctl_device_power_on_seconds{device="sda"} 1.8955662e+08
+smartctl_device_power_on_seconds{device="sdb"} 8.46e+07
+# HELP smartctl_device_rotation_rate Device rotation rate
+# TYPE smartctl_device_rotation_rate gauge
+smartctl_device_rotation_rate{device="sda"} 5425
+# HELP smartctl_device_smart_status General smart status
+# TYPE smartctl_device_smart_status gauge
+smartctl_device_smart_status{device="sda"} 1
+smartctl_device_smart_status{device="sdb"} 1
+# HELP smartctl_device_smartctl_exit_status Exit status of smartctl on device
+# TYPE smartctl_device_smartctl_exit_status gauge
+smartctl_device_smartctl_exit_status{device="sda"} 0
+smartctl_device_smartctl_exit_status{device="sdb"} 0
+# HELP smartctl_device_temperature Device temperature celsius
+# TYPE smartctl_device_temperature gauge
+smartctl_device_temperature{device="sda",temperature_type="current"} 33
+smartctl_device_temperature{device="sdb",temperature_type="current"} 45
+# HELP smartctl_devices Number of devices configured or dynamically discovered
+# TYPE smartctl_devices gauge
+smartctl_devices 2
+# HELP smartctl_exporter_build_info A metric with a constant '1' value labeled by version, revision, branch, goversion from which smartctl_exporter was built, and the goos and goarch for the build.
+# TYPE smartctl_exporter_build_info gauge
+smartctl_exporter_build_info{branch="HEAD",goarch="amd64",goos="linux",goversion="go1.27.1",revision="110b8cd0a97524bcc9f5f3ac8f4ebbfeba02fdd8",tags="unknown",version="0.15.0"} 1
+# HELP smartctl_version smartctl version
+# TYPE smartctl_version gauge
+smartctl_version{build_info="(local build)",json_format_version="1.0",smartctl_version="7.5",svn_revision="5714"} 1

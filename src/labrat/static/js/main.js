@@ -296,7 +296,7 @@ function bindNavigationMenus() {
     // Above the ☰ fold both header panels hang from their button (the
     // account pill, or the nav pill for Locations; main.css) and slide down
     // out from behind it. In the folded header they spring into place.
-    const slides = matchMedia("(min-width: 861px)").matches;
+    const slides = matchMedia("(min-width: 1001px)").matches;
     // Read where an interrupted animation is before cancelling it.
     const current = previous ? getComputedStyle(panel) : null;
     const start = current && (slides
@@ -436,7 +436,7 @@ function bindSiteMenu() {
       button.focus();
     }
   });
-  matchMedia("(min-width: 861px)").addEventListener("change", (query) => {
+  matchMedia("(min-width: 1001px)").addEventListener("change", (query) => {
     if (query.matches) setOpen(false);
   });
 }

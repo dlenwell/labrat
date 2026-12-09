@@ -206,6 +206,7 @@ assert.equal(bays.map((bay) => `${bay.group}:${bay.disk && bay.disk.path}`).join
 assert.match(Z.scrub('scrub repaired 0B in 13:44:07 with 2 errors on Sun Nov  8 14:08:09 2026').text, /^Scrub .*: 0B repaired, 2 errors, took 13:44:07$/);
 assert.equal(Z.scrub('scrub repaired 0B in 13:44:07 with 2 errors on Sun Nov  8 14:08:09 2026').tone, 'warn');
 assert.equal(Z.scrub(null).tone, 'off');
+assert.match(Z.scrub('scrub repaired 128K with 0 errors on Mon Nov 09 13:56:30 2026 UTC', '2026-11-09T13:56:30+00:00').text, /^Scrub .*: 128K repaired, 0 errors$/);
 
 // A running scan: share done, time left counted from the sample, and work done.
 const resilverLine = 'resilver in progress since Tue Nov 17 12:40:56 2026 10.6T / 49.5T scanned at 1.31G/s, '
@@ -268,6 +269,21 @@ assert.equal(everyDrive.chassis[0].groups[0].bays[0].gauges[0].value, 0.25);
 assert.equal(everyDrive.health.tone, 'warn');
 assert.equal(everyDrive.health.key.map((entry) => `${entry.label}:${entry.slot}`).join(), 'rbd:1,tank (node-a):2');
 assert.ok(everyDrive.health.found.some((item) => /node-a sdb: 70 pending: plan a replacement/.test(item.text)));
+
+// A Linux machine's real disk I/O: each bay follows its own drive, the header shows the total.
+const ioSource = { nodes: [{ name: 'box', history: [], disk_io: { busy: 0.3, read_bps: 2097152, write_bps: 1048576, disks: 2 }, disks: [
+  { path: '/dev/sda', type: 'hdd', size: 1, smart: {}, io: { busy: 0.3, read_bps: 2097152, write_bps: 1048576 } },
+  { path: '/dev/sdb', type: 'hdd', size: 1, smart: {}, io: { busy: 0, read_bps: 0, write_bps: 0 } },
+  { path: '/dev/sdc', type: 'ssd', size: 1, smart: {} },
+] }] };
+const ioDrives = Z.clusterDrives(ioSource).chassis[0];
+assert.equal(ioDrives.aside, 'I/O busy · 3 MiB/s');
+assert.deepEqual(ioDrives.groups[0].bays.map((bay) => bay.activity.level), ['busy', 'idle', 'busy']);
+assert.equal(ioDrives.groups[0].bays[2].activity.source.startsWith("the machine's disks"), true);
+assert.equal(Z.nodeBusyness({ history: [] }).total, undefined);
+assert.equal(W.shelfInternals.blinkSeconds(0), 9);
+assert.equal(W.shelfInternals.blinkSeconds(0.5) < 0.4, true);
+assert.equal(W.shelfInternals.blinkSeconds(0.01), 2.5);
 
 // A node's drives as one flat list for its faceplate, same order as the overview.
 assert.equal(Z.drivesByNode(drivesSource).get('node-a').map((bay) => bay.label).join(), 'nvme0n1,sda,OSD 3,sdc');

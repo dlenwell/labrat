@@ -556,9 +556,12 @@
      * @param {Array<string>} [tile.tip] Tooltip lines.
      * @returns {HTMLElement} The tile.
      */
-    function statTile({ label, value, caption, meter: meterOptions, lamp: lampOptions, hue = null, tip: lines }) {
-        const node = el("article", { class: "widget-stat", "data-hue": hue, tabindex: lines ? 0 : null }, [
-            el("h3", { class: "widget-stat-label", text: label }),
+    function statTile({ label, value, caption, meter: meterOptions, lamp: lampOptions, hue = null, tip: lines, href = null }) {
+        const node = el("article", {
+            class: `widget-stat${href ? " is-link" : ""}`, "data-hue": hue, tabindex: lines && !href ? 0 : null,
+        }, [
+            // A linked tile's label is the link; it covers the whole tile.
+            el("h3", { class: "widget-stat-label" }, [href ? el("a", { class: "widget-stat-link", href, text: label }) : label]),
             el(
                 "strong", { class: "widget-stat-value" },
                 [lampOptions ? lamp(lampOptions.tone, lampOptions.label) : null, value]
@@ -1157,11 +1160,11 @@
      * @returns {HTMLElement} The row.
      */
     function barRow(item, graphic, figure) {
-        const node = el("li", { class: "widget-bar-row", tabindex: 0 }, [
+        const node = el("li", { class: `widget-bar-row${item.href ? " is-link" : ""}`, tabindex: item.href ? null : 0 }, [
             el(
                 "span", { class: "widget-bar-name" },
                 [
-                    el("strong", { text: item.label }),
+                    el("strong", {}, [item.href ? el("a", { class: "widget-bar-link", href: item.href, text: item.label }) : item.label]),
                     item.sub ? el("span", { class: "widget-muted", text: ` ${item.sub}` }) : null
                 ]
             ),

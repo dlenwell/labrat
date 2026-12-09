@@ -865,7 +865,7 @@ samp {
  * it (owner). The current page's tab is lit in the accent, which also marks
  * Locations on location and room pages; nothing is underlined (owner).
  */
-@media (min-width: 861px) {
+@media (min-width: 1001px) {
     .site-navigation-links {
         display: inline-flex;
         align-items: center;
@@ -908,7 +908,7 @@ samp {
     }
 
     /* Medium screens: tighter tabs, so the header stays on one row longer. */
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
         .site-navigation-links .navigation-link,
         .site-navigation-links .nav-menu-button {
             padding-inline: var(--space-3);
@@ -1084,7 +1084,7 @@ samp {
 }
 
 /* Just above the ☰ fold, a long name ellipsizes sooner so the row fits. */
-@media (min-width: 861px) and (max-width: 1000px) {
+@media (min-width: 1001px) and (max-width: 1150px) {
     .account-menu-name {
         max-width: 6rem;
     }
@@ -1127,7 +1127,7 @@ samp {
  * minimum width so the actions always fit beneath it. Phones show only the
  * avatar, so their panel stays a separate dropdown.
  */
-@media (min-width: 861px) {
+@media (min-width: 1001px) {
     .account-menu-button {
         position: relative;
         z-index: 51;
@@ -1166,7 +1166,7 @@ samp {
  * Locations menu: one scrolling panel, with a divider before each location
  * and its rooms in a sunken well underneath. Long names ellipsize.
  */
-.locations-menu-panel {
+.nav-menu-list {
     width: max-content;
     min-width: 0;
     max-width: min(20rem, calc(100vw - 2rem));
@@ -1178,14 +1178,14 @@ samp {
 }
 
 /* Compact rows: less top and bottom padding than the account actions. */
-.locations-menu-panel .nav-menu-item {
+.nav-menu-list .nav-menu-item {
     padding: 0.35rem 12px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.locations-menu-site {
+.nav-menu-group {
     min-width: 0;
     margin-top: var(--space-1);
     padding-top: var(--space-1);
@@ -1193,7 +1193,7 @@ samp {
 }
 
 /* Bound unusually long location headings without widening the dropdown. */
-.locations-menu-site > .nav-menu-item {
+.nav-menu-group > .nav-menu-item {
     max-width: calc(12ch + 25px);
 }
 
@@ -1203,7 +1203,7 @@ samp {
  * top edge and a faint highlight catches its bottom, the reverse of a
  * raised surface.
  */
-.locations-menu-rooms {
+.nav-menu-sub {
     margin: 0;
     padding: 2px 0;
     border: 0;
@@ -1219,7 +1219,7 @@ samp {
  * lighter, in readable grey rather than full white, packed closer together,
  * with square hover highlights that match the square-edged well.
  */
-.locations-menu-rooms .nav-menu-item {
+.nav-menu-sub .nav-menu-item {
     padding-block: 0.2rem;
     border-radius: 0;
     color: var(--color-text-secondary);
@@ -1228,12 +1228,12 @@ samp {
 }
 
 /* Keep the shared hover and current-room colors over that grey. */
-.locations-menu-rooms .nav-menu-item:hover,
-.locations-menu-rooms .nav-menu-item:focus-visible {
+.nav-menu-sub .nav-menu-item:hover,
+.nav-menu-sub .nav-menu-item:focus-visible {
     color: var(--color-accent-strong);
 }
 
-.locations-menu-rooms /* The current page reads by its accent color alone; no dot (owner). */
+.nav-menu-sub /* The current page reads by its accent color alone; no dot (owner). */
 .nav-menu-item[aria-current="page"] {
     color: var(--color-accent);
 }
@@ -1249,8 +1249,8 @@ samp {
  * 30 px on their left (owner), so the menu is always 30 px wider than its
  * longest item.
  */
-@media (min-width: 861px) {
-    .locations-menu-panel {
+@media (min-width: 1001px) {
+    .nav-menu-list {
         /* From the tab's bottom up to the track's middle: half the 32 px tab
            (px, because main.js reads it as a number). */
         --slide-offset: -16px;
@@ -1265,12 +1265,12 @@ samp {
         transform-origin: top right;
     }
 
-    .locations-menu-panel .nav-menu-item {
+    .nav-menu-list .nav-menu-item {
         padding-left: 30px;
         text-align: right;
     }
 
-    .locations-menu-site > .nav-menu-item {
+    .nav-menu-group > .nav-menu-item {
         max-width: calc(12ch + 42px);
         margin-left: auto;
     }
@@ -2023,13 +2023,14 @@ samp {
 /* ========================================================================== */
 
 /*
- * The header folds behind ☰ at 860 px and under, below the width its one
+ * The header folds behind ☰ at 1000 px and under, below the width its one
  * row needs with a scrollbar (owner: never wrap the account pill to a
  * second row). One row:
  * logo, the account avatar, and ☰; the page links open as a column under
- * it. main.js (bindSiteMenu, the account slide) uses the same 860 px line.
+ * it. main.js (bindSiteMenu, the account slide) uses the same 1000 px line.
+ * (It was 860 px until Discovery, Cluster, and Networks became dropdowns.)
  */
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
     .site-header {
         flex-wrap: wrap;
         gap: 0.5rem 0.75rem;
@@ -2105,7 +2106,7 @@ samp {
     }
 
     /* Left-justified here, so the 30 px of extra room mirrors to the right. */
-    .locations-menu-panel .nav-menu-item {
+    .nav-menu-list .nav-menu-item {
         padding-right: 30px;
     }
 }
@@ -2124,7 +2125,7 @@ samp {
     /*
      * Phones: a smaller logo (section 03 sizes it all in em, so one font
      * size scales the pill and the rat) and tighter header padding. The
-     * ☰ fold itself starts wider (the 860 px block above).
+     * ☰ fold itself starts wider (the 1000 px block above).
      */
     .site-header {
         padding: 0.75rem 1rem;

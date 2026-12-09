@@ -11,8 +11,8 @@ headers to a different host. Exceptions are sanitized by the collector runner.
 Used by: collector.access_collection, collector.adapters.opnsense,
 collector.adapters.pihole, collector.adapters.proxmox,
 collector.adapters.unifi, collector.client_links, collector.clients,
-collector.exporter_collection, collector.nut_wired,
-collector.proxmox_clients, collector.proxmox_cluster,
+collector.exporter_collection, collector.nut_wired, collector.nvidia,
+collector.proxmox_clients, collector.proxmox_cluster, collector.smartctl,
 collector.unifi_network, collector.wireless_clients, integrations.
 """
 

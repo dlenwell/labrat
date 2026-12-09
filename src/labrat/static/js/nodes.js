@@ -81,11 +81,13 @@
      * shows the time to the next update.
      * @param {object} node Node view.
      * @param {object} facts Derived facts (vcpus, allocated).
-     * @param {{refreshMs?: number, loadedAt?: number}} [refresh] The page's
-     *     refresh period and when its data last loaded (ms since the epoch).
+     * @param {{refreshMs?: number, loadedAt?: number, guests?: boolean}} [refresh] The page's
+     *     refresh period and when its data last loaded (ms since the epoch);
+     *     `guests: false` leaves out the vCPU ring (a plain Linux machine).
      * @returns {HTMLElement} The core figure.
      */
     function core(node, facts, refresh = {}) {
+        const guests = refresh.guests !== false;
         const size = 420;
         const c = size / 2;
         const chart = svg("svg", { class: "diag-core-svg", viewBox: `0 0 ${size} ${size}`, role: "img",
@@ -135,11 +137,13 @@
         ));
         // vCPU ring: assigned against threads; past 100% it laps in amber.
         const ratio = node.maxcpu ? facts.vcpus / node.maxcpu : 0;
-        chart.append(svg("circle", { class: "diag-track", cx: c, cy: c, r: 136 }));
-        chart.append(svg(
-            "path", { class: "diag-arc is-thin", d: arc(c, c, 136, 0, Math.max(0.002, Math.min(1, ratio))) }
-        ));
-        if (ratio > 1) {
+        if (guests) {
+            chart.append(svg("circle", { class: "diag-track", cx: c, cy: c, r: 136 }));
+            chart.append(svg(
+                "path", { class: "diag-arc is-thin", d: arc(c, c, 136, 0, Math.max(0.002, Math.min(1, ratio))) }
+            ));
+        }
+        if (guests && ratio > 1) {
             chart.append(svg(
                 "path", { class: "diag-arc is-thin is-warning", d: arc(c, c, 136, 0, Math.min(1, ratio - 1)) }
             ));
@@ -151,14 +155,16 @@
         const big = svg("text", { class: "diag-core-figure", x: c, y: c + 22, "text-anchor": "middle" });
         big.textContent = percent(node.cpu);
         const under = svg("text", { class: "diag-core-caption", x: c, y: c + 66, "text-anchor": "middle" });
-        under.textContent = `${node.cores ?? "?"}C / ${node.threads ?? node.maxcpu ?? "?"}T`;
+        under.textContent = node.cores || guests
+            ? `${node.cores ?? "?"}C / ${node.threads ?? node.maxcpu ?? "?"}T`
+            : `${node.threads ?? node.maxcpu ?? "?"} THREADS`;
         chart.append(caption, big, under);
         // The rings, outside in, named by shape (they share one colour).
         const legend = el("div", { class: "diag-core-legend" }, [
             ["is-ticks", "CPU", percent(node.cpu), "outer ticks"],
             ["is-thick", "Mem", percent(node.maxmem ? node.mem / node.maxmem : null), "middle ring"],
-            ["is-thin", "vCPU", node.maxcpu ? `${ratio.toFixed(2)}×` : "—", "inner ring"],
-        ].map(([shape, name, value, where]) => el("span", { class: "diag-core-key", title: `${name}: the ${where}` }, [
+            guests ? ["is-thin", "vCPU", node.maxcpu ? `${ratio.toFixed(2)}×` : "—", "inner ring"] : null,
+        ].filter(Boolean).map(([shape, name, value, where]) => el("span", { class: "diag-core-key", title: `${name}: the ${where}` }, [
             el(
                 "span", { class: `diag-core-swatch ${shape}`, "aria-hidden": "true" }
             ), el("span", { text: name }), el("strong", { text: value }),
@@ -172,8 +178,10 @@
                 }
             )]);
         tip(figure, [`${node.name} core`, `CPU ${percent(node.cpu)} of ${node.maxcpu} threads`,
-            `Memory ${bytes(node.mem)} in use, ${bytes(facts.allocated)} allocated, ${bytes(node.maxmem)} installed`,
-            `${facts.vcpus} vCPUs assigned to running guests (${ratio.toFixed(2)}×)`,
+            guests
+                ? `Memory ${bytes(node.mem)} in use, ${bytes(facts.allocated)} allocated, ${bytes(node.maxmem)} installed`
+                : `Memory ${bytes(node.mem)} in use of ${bytes(node.maxmem)}`,
+            guests ? `${facts.vcpus} vCPUs assigned to running guests (${ratio.toFixed(2)}×)` : "",
             refresh.refreshMs
                 ? `The sweep turns once per ${refresh.refreshMs / 1000} s refresh: where it points shows the time to the next update.`
                 : ""].filter(Boolean));
@@ -948,5 +956,11 @@
         return node.remote_id;
     }
 
-    window.LabratNodes = Object.freeze({ draw });
+    // The parts machines.js reuses for a plain Linux machine's screen.
+    window.LabratNodes = Object.freeze({
+        draw,
+        parts: Object.freeze({
+            module, readout, core, clock, bootModule, drivesModule, sensorsModule, tracesModule,
+        }),
+    });
 })();

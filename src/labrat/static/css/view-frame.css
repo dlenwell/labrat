@@ -110,6 +110,39 @@
     background: var(--color-border);
 }
 
+/* A view style with every choice shown (segmented macro), drawn like the
+   view switch (owner): a sunken pill track with the current choice lit as
+   its pill tab (owner: no buttons that cycle through states). */
+.view-segmented {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-sunken);
+}
+
+.button.room-icon-button.view-segment {
+    /* As tall as a view switch tab, so the two tracks line up. */
+    width: 40px;
+    height: 38px;
+    min-height: 0;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    color: var(--color-text-secondary);
+}
+
+.button.room-icon-button.view-segment:hover:not(:disabled) {
+    color: var(--color-text-primary);
+}
+
+.button.room-icon-button.view-segment[aria-checked="true"] {
+    background: var(--color-accent-surface);
+    color: var(--color-accent-strong);
+    box-shadow: 0 0 0 1px var(--color-accent-muted) inset;
+}
+
 /* ========================================================================== */
 /* 03. READOUTS AND NOTICES                                                   */
 /* ========================================================================== */
@@ -262,6 +295,12 @@
         border-radius: var(--radius-control);
         background: var(--color-surface-raised);
         box-shadow: var(--shadow-overlay);
+    }
+
+    /* In the dropdown a segmented style takes a row of its own. */
+    .view-menu-panel .view-segmented {
+        grid-column: 1 / -1;
+        justify-self: start;
     }
 
     /* Inside the dropdown the tools keep their full touch size. */

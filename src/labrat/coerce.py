@@ -16,8 +16,9 @@ collector.adapters.unifi_classic, collector.client_links, collector.clients,
 collector.exporter, collector.exporter_collection, collector.identity,
 collector.links, collector.nut_wired, collector.proxmox_clients,
 collector.proxmox_cluster, collector.proxmox_live, collector.runner,
-collector.sightings, collector.store, collector.unifi_network,
-collector.vpn, collector.wireless_clients, exporter_targets.
+collector.sightings, collector.smartctl, collector.store,
+collector.unifi_network, collector.vpn, collector.wireless_clients,
+exporter_targets, linux_machines.
 """
 
 from __future__ import annotations

@@ -56,9 +56,37 @@
           <div class="site-navigation-links" id="site-navigation-links">
           <a class="navigation-link" href="{{ url_for('private.home') }}"{% if request.endpoint == 'private.home' %} aria-current="page"{% endif %}>Home</a>
           <a class="navigation-link" href="{{ url_for('private.observations') }}"{% if request.endpoint == 'private.observations' %} aria-current="page"{% endif %}>Observations</a>
-          <a class="navigation-link" href="{{ url_for('private.topology') }}"{% if request.endpoint in ('private.topology', 'private.discovery_clients') %} aria-current="page"{% endif %}>Discovery</a>
-          <a class="navigation-link" href="{{ url_for('private.cluster') }}"{% if request.endpoint == 'private.cluster' %} aria-current="page"{% endif %}>Cluster</a>
-          <a class="navigation-link" href="{{ url_for('private.networks') }}"{% if request.endpoint == 'private.networks' %} aria-current="page"{% endif %}>Networks</a>
+          {#
+            Pages with tabs are dropdowns of those tabs (owner: the pages'
+            pill menus end up in the header's dropdowns, which follow the
+            Locations menu); Cluster also lists Storage's sections and each
+            node, so any deep view is one pick away. The pages keep their
+            own pills (owner). pages/navigation.py builds them.
+          #}
+          {% for menu in section_menus %}
+          <details class="nav-menu section-menu" data-menu="{{ menu.key }}">
+            <summary class="nav-menu-button{% if menu.current %} is-current{% endif %}">
+              {{ menu.label }}
+              <svg class="nav-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <ul class="nav-menu-panel nav-menu-list">
+              {% for item in menu["items"] %}
+              {% if item.children %}
+              <li class="nav-menu-group">
+                <a class="nav-menu-item" href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>
+                <ul class="nav-menu-sub" aria-label="{{ item.label }}">
+                  {% for child in item.children %}
+                  <li><a class="nav-menu-item" href="{{ child.href }}" title="{{ child.label }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.label|truncate(12, true, "…", 0) }}</a></li>
+                  {% endfor %}
+                </ul>
+              </li>
+              {% else %}
+              <li><a class="nav-menu-item" href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+              {% endif %}
+              {% endfor %}
+            </ul>
+          </details>
+          {% endfor %}
           {#
             Locations menu: one dropdown with each location followed by
             its rooms, visible inline on every screen size.
@@ -71,13 +99,13 @@
               Locations
               <svg class="nav-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
             </summary>
-            <ul class="nav-menu-panel locations-menu-panel">
+            <ul class="nav-menu-panel nav-menu-list">
               <li><a class="nav-menu-item" href="{{ url_for('private.locations') }}"{% if request.endpoint == 'private.locations' %} aria-current="page"{% endif %}>All locations</a></li>
               {% for site in locations_menu %}
-                <li class="locations-menu-site">
+                <li class="nav-menu-group">
                   <a class="nav-menu-item" href="{{ url_for('private.location_detail', site_id=site.id) }}"{% if current_site == site.id %} aria-current="page"{% endif %}>{{ site.name }}</a>
                   {% if site.rooms %}
-                    <ul class="locations-menu-rooms" id="nav-rooms-{{ site.id }}" aria-label="Areas in {{ site.name }}">
+                    <ul class="nav-menu-sub" id="nav-rooms-{{ site.id }}" aria-label="Areas in {{ site.name }}">
                       {% for room in site.rooms %}
                         <li><a class="nav-menu-item" href="{{ url_for('private.room_default', room_id=room.id) }}" title="{{ room.name }}" aria-label="{{ room.name }}"{% if current_room == room.id %} aria-current="page"{% endif %}>{{ room.name|truncate(12, true, "…", 0) }}</a></li>
                       {% endfor %}

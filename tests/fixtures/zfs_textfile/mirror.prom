@@ -1,0 +1,46 @@
+# zfs textfile families from a live node_exporter page (the pool renamed tank, as in linux_zfs.prom).
+# HELP zfs_pool_allocated_bytes Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_allocated_bytes untyped
+zfs_pool_allocated_bytes{pool="tank"} 1.24136052736e+13
+# HELP zfs_pool_data_errors Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_data_errors untyped
+zfs_pool_data_errors{pool="tank"} 0
+# HELP zfs_pool_dedup_ratio Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_dedup_ratio untyped
+zfs_pool_dedup_ratio{pool="tank"} 1
+# HELP zfs_pool_device_errors Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_device_errors untyped
+zfs_pool_device_errors{device="sdb",kind="checksum",pool="tank"} 0
+zfs_pool_device_errors{device="sdb",kind="read",pool="tank"} 0
+zfs_pool_device_errors{device="sdb",kind="write",pool="tank"} 0
+zfs_pool_device_errors{device="sdd",kind="checksum",pool="tank"} 0
+zfs_pool_device_errors{device="sdd",kind="read",pool="tank"} 0
+zfs_pool_device_errors{device="sdd",kind="write",pool="tank"} 0
+# HELP zfs_pool_device_info Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_device_info untyped
+zfs_pool_device_info{device="sdb",pool="tank",state="ONLINE",vdev="mirror-0"} 1
+zfs_pool_device_info{device="sdd",pool="tank",state="ONLINE",vdev="mirror-0"} 1
+# HELP zfs_pool_fragmentation_ratio Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_fragmentation_ratio untyped
+zfs_pool_fragmentation_ratio{pool="tank"} 0.07
+# HELP zfs_pool_free_bytes Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_free_bytes untyped
+zfs_pool_free_bytes{pool="tank"} 1.1569492107264e+13
+# HELP zfs_pool_info Pool health (1 per pool).
+# TYPE zfs_pool_info untyped
+zfs_pool_info{health="ONLINE",pool="tank"} 1
+# HELP zfs_pool_scan_end_timestamp_seconds Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_scan_end_timestamp_seconds untyped
+zfs_pool_scan_end_timestamp_seconds{kind="scrub",pool="tank"} 1.79423259e+09
+# HELP zfs_pool_scan_errors Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_scan_errors untyped
+zfs_pool_scan_errors{kind="scrub",pool="tank"} 0
+# HELP zfs_pool_scan_in_progress Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_scan_in_progress untyped
+zfs_pool_scan_in_progress{pool="tank"} 0
+# HELP zfs_pool_scan_repaired_bytes Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_scan_repaired_bytes untyped
+zfs_pool_scan_repaired_bytes{kind="scrub",pool="tank"} 131072
+# HELP zfs_pool_size_bytes Metric read from /textfile/zfs.prom
+# TYPE zfs_pool_size_bytes untyped
+zfs_pool_size_bytes{pool="tank"} 2.3983097380864e+13

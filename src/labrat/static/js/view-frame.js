@@ -164,4 +164,48 @@ function placeSubtabs(options) {
     return null;
 }
 
-window.LabratViewFrame = Object.freeze({ subtabs: viewSubtabs, placeSubtabs });
+/**
+ * Wire a segmented view-style control (the `segmented` macro in
+ * _view_frame.html): every choice shown, the current one lit, as a radio
+ * group. Clicks pick; arrow keys, Home, and End move and pick, and only the
+ * current choice is in the tab order.
+ *
+ * @param {HTMLElement} group The `.view-segmented` element.
+ * @param {Function} onSelect Called with the picked value when it changes.
+ * @returns {Function} Call with a value to light that choice without onSelect.
+ */
+function bindSegmented(group, onSelect) {
+    const buttons = [...group.querySelectorAll("[data-value]")];
+    const show = (value) => {
+        for (const button of buttons) {
+            const on = button.dataset.value === value;
+            button.setAttribute("aria-checked", String(on));
+            button.tabIndex = on ? 0 : -1;
+        }
+    };
+    const pick = (button) => {
+        if (button.getAttribute("aria-checked") === "true") {
+            return;
+        }
+        show(button.dataset.value);
+        onSelect(button.dataset.value);
+    };
+    for (const button of buttons) {
+        button.addEventListener("click", () => pick(button));
+    }
+    group.addEventListener("keydown", (event) => {
+        const index = buttons.indexOf(document.activeElement);
+        if (index < 0 || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
+            return;
+        }
+        event.preventDefault();
+        const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
+        const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
+            : (index + step + buttons.length) % buttons.length;
+        buttons[next].focus();
+        pick(buttons[next]);
+    });
+    return show;
+}
+
+window.LabratViewFrame = Object.freeze({ subtabs: viewSubtabs, placeSubtabs, bindSegmented });
